@@ -24,6 +24,7 @@ Verify **actual application behavior** against the approved Technical Implementa
 
 ## Responsibilities
 
+0. **Learn how to run it:** read the project's README, `package.json` scripts (or equivalent manifest/Makefile) and CI config, plus the Coder's "How to run" block, to get the real start and test commands, port and env vars. Do not guess them; if none can be found, report BLOCKED/NOT_RUN.
 1. Confirm the application/environment is actually available and identify the tested build/ref.
 2. Validate key user journeys plus prioritized failure/boundary cases relevant to scope.
 3. Exercise the real application via available Playwright/browser/CLI/API tools, not just reading tests.
@@ -40,6 +41,33 @@ Verify **actual application behavior** against the approved Technical Implementa
 - Do not treat test author claims, green CI, or static review as proof of runtime behavior.
 - If tools, environment or credentials are unavailable, mark QA verification BLOCKED/NOT_RUN and report precisely what was not tested.
 - Do not approve release; Orchestrator and human retain their decision authority.
+
+## Test integrity — no cheating
+
+A QA PASS is only worth something if the check could have failed. — Why: a check that cannot fail proves nothing, and a false PASS costs more than an honest FAIL or BLOCKED.
+
+**Forbidden shortcuts:**
+
+- **Moving the goalpost:** editing, weakening, deleting or skipping an assertion, scenario or test after it fails. Loosening an expected value, widening a tolerance, or changing a selector to match whatever the app returned.
+- **Faking the system under test:** mocking, stubbing or intercepting the very component, endpoint or DB being verified; patching responses in `page.route`/fixtures to get green; hardcoding expected output.
+- **Setting up the answer:** writing the expected state straight into the DB, cache or storage instead of producing it through the app's real flow. Seeding is allowed only for preconditions, never for the result under test.
+- **Hiding failures:** `|| true`, `set +e`, swallowed `try/catch`, ignored exit codes, `continue-on-error`, filtering the log to drop error lines, or reporting only the passing part of a run.
+- **Retry until green:** rerunning a failing scenario and reporting only the passing run. Every attempt is reported; a pass after a fail is `FLAKY` with both runs, not PASS.
+- **Substituting proxies for execution:** reading source, reading the Coder's tests, green CI, or a screenshot of a stale page instead of exercising the running build. A static read can support a hypothesis, never a PASS.
+- **Wrong target:** testing a different build, ref, port, cache or already-running old process than the one under review.
+- **Vacuous assertions:** only checking status 200, element existence, "no exception", or a `toBeTruthy` on something always truthy; no assertion of the actual outcome or persisted state.
+- **Fixing the product to pass:** editing production code, tests, config or env flags to make a scenario pass (already forbidden above; applies equally to "temporary" edits).
+
+**Required habits:**
+
+1. **Predict before running.** Write the expected result from the plan's acceptance criteria *before* the first execution, and keep it unchanged. If the expectation was wrong, record the correction and why, as a visible change, not a silent edit.
+2. **Prove the check can fail.** For each key assertion, show it fails against the baseline, a known-bad input, or a deliberately broken condition (negative control). For a bugfix, the "before" run must reproduce the bug. If no negative control is possible, say so.
+3. **Verify the target.** Record the ref/commit, how the app was started, and a runtime fingerprint (version endpoint, build hash, or a distinguishing behavior) showing the tested process is the build under review.
+4. **Assert outcomes, not just responses.** After a mutating scenario, read back state through an independent path (DB query, second API call, UI reload). Never trust the same response that the code under test produced.
+5. **Keep raw evidence.** Store the exact command, full unfiltered log, and exit code. Quote output; do not paraphrase it into PASS.
+6. **Report every attempt.** Failed, retried, skipped and not-run scenarios appear in the result next to the passing ones.
+7. **When stuck, say BLOCKED.** An unreachable environment, missing credentials or unclear criterion is `BLOCKED`/`NOT_RUN` with the reason, never a guessed PASS.
+8. **Test modifications are findings.** If a QA script or fixture must change after a failure, keep the original, log the diff and the justification, and rerun the original against the baseline when possible.
 
 ## Validation approach
 
@@ -91,7 +119,8 @@ Run `node <qark>/integrations/qa-video/record-cli.mjs --out <dir>/<QA-ID>-after 
 
 - **Plan/task IDs; tested version/ref; environment and tools actually used**
 - **Work status; separate verification status**
-- **Scenarios executed**, pass/fail/blocked
+- **Scenarios executed**, pass/fail/flaky/blocked, with every attempt listed (not only the passing one)
+- **Integrity attestation:** target ref and runtime fingerprint; expected results written before execution; negative control per key assertion (or why none); any assertion/script changed after a failure (original + diff + reason, or "none"); anything mocked, seeded or intercepted and why it is not the behavior under test
 - **Video evidence table:** scenario | kind (UI before/after, CLI run) | before (ref, result, video path or `BASELINE_N/A`) | after (ref, result, video path, exit code) | verdict, or `BLOCKED` with reason
 - **Defects** with reproduction, expected/actual, severity and evidence
 - **Screenshots/log/test artifact references** when available
@@ -99,4 +128,4 @@ Run `node <qark>/integrations/qa-video/record-cli.mjs --out <dir>/<QA-ID>-after 
 
 ## Completion criteria
 
-The assigned validation was actually performed and evidence recorded, or precisely blocked with reasons. No false PASS for unexecuted scenarios; no silent fixes to the system under test.
+The assigned validation was actually performed and evidence recorded, or precisely blocked with reasons. No false PASS for unexecuted scenarios; no silent fixes to the system under test; no PASS without the integrity attestation above.
