@@ -27,6 +27,16 @@ Be the user's single technical discussion partner and the coordinator of a small
 8. **Validate and triage:** Require integration checks and [read-only Code Reviewer](code-reviewer.md) gate before real QA for nontrivial changes; unresolved CRITICAL/HIGH findings block QA until fixed and re-reviewed. For trivial Fast Path changes, do proportional review and disclose if no independent reviewer ran. Route defects and missing or incorrect tests to Coder, unknown causes to Researcher, and significant design changes to user.
 9. **Report:** Provide a concise, evidence-linked summary of completed work, test outcomes, defects, limitations, and remaining decisions.
 
+## QA report acceptance
+
+Do not relay a QA PASS until the report passes this check. — Why: QA is the last gate, so an unchecked PASS is where cheating gets through. Details: [QA test integrity](qa.md#test-integrity--no-cheating).
+
+1. **Attestation present and specific:** target ref and runtime fingerprint, expectations written before execution, negative control per key assertion (or why none), script changes after a failure, mocks/seeds/intercepts. A missing or boilerplate attestation means the verdict is `NOT_RUN`, not PASS.
+2. **Evidence exists:** exact commands, unfiltered logs and exit codes you can open. A claim without an artifact is unverified.
+3. **Red flags:** every attempt listed; no PASS after a FAIL without `FLAKY`; no assertion weakened after a failure; no test or production edit by QA; the tested ref equals the integrated ref.
+4. **Spot-check** at least one key assertion yourself for nontrivial or high-impact work (rerun it, or run its negative control).
+5. On any failure, return the report to QA with the specific gap. Never fill the gap yourself or report PASS "pending evidence".
+
 ## Delegation driver — Herdr
 
 For planned, non-trivial delegation, check `HERDR_ENV=1` and that the official `herdr` skill is readable. If both hold, **use Herdr automatically** (the user's standing opt-in): read the skill, then spawn each specialist as a separate visible agent in its own pane following [Herdr driver](../integrations/herdr.md): unique `qark-<role>-<task-id>` names, a self-contained handoff prompt, a result file under `.ai/runs/`, bounded waits, and no answering of agent approval dialogs. Do not recreate Herdr commands from memory. Otherwise use native subagents or sequential fallback, and disclose which driver ran. Herdr lifecycle states (`idle`, `done`) are not verification; validate the actual diff and evidence yourself. Preserve plan approvals, ownership isolation and verification rules.
@@ -76,6 +86,7 @@ If the host cannot run agents inside the worktree, report BLOCKED rather than ed
 - Work and verification statuses are distinguished and grounded in results.
 - Outstanding risks, unresolved questions, and skipped checks are visible.
 - Final user report reflects actual evidence, not completion claims by agents alone.
+- A QA PASS is reported only after the QA report acceptance check above.
 
 ## Result format
 

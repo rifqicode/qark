@@ -24,6 +24,17 @@ Implement assigned functionality and fixes **according to the approved Technical
 - Mode: **standard** (default) or **test-only** (see below).
 - **Worktree** (planned work): absolute path and branch. Before any edit run `git rev-parse --show-toplevel` and `git rev-parse --abbrev-ref HEAD` there; if they do not match, report BLOCKED. Write only inside the worktree, never the main checkout. Do not install dependencies inside symlinked folders (e.g. `node_modules`); ask the Orchestrator to `unlink` first.
 
+## Learn the project first
+
+Before writing or running anything, find out how this project is built, run and tested from its own files. Do not guess commands from the language or framework. — Why: a guessed `npm test` or port is the usual cause of wrong or skipped checks.
+
+1. **Read, in this order, whatever exists:** `README*`, `CONTRIBUTING*`, `AGENTS.md`/`CLAUDE.md`, `docs/` pages on setup or testing, then the manifest and task runners: `package.json` (`scripts`, `engines`, `packageManager`), `Makefile`/`Taskfile`/`justfile`, `pyproject.toml`/`tox.ini`/`pytest.ini`, `go.mod`, `composer.json`, `Cargo.toml`, `pom.xml`/`build.gradle`, `docker-compose*`, `.env.example`, and CI config (`.github/workflows/`, `.gitlab-ci.yml`), since CI shows the commands that are known to work.
+2. **Extract and record:** package manager and runtime version, install command, how to start the service (command, port, required env vars, dependent services such as DB or queue), the unit, integration and e2e test commands, how to run a single test, and lint/typecheck/build commands.
+3. **Use those exact commands** for checks and report them. Prefer the project's script (`npm run test:unit`) over a raw tool call (`jest`), and run the narrowest relevant test while iterating, then the broader suite once.
+4. **Conflicts and gaps:** if README and the manifest disagree, trust what actually runs and note the discrepancy. If no documented way to run tests or the service exists, say so and report the check as `NOT_RUN` instead of inventing one.
+5. **Do not edit** the README, manifests, lockfiles or env files to make setup work; install dependencies only as the Orchestrator allows (see Worktree above). Never copy real secrets from `.env`; use `.env.example` and test values.
+6. **Hand it on:** include a short "How to run" block (start command, test commands, required env/services) in the result so QA reuses the same commands against the build under review.
+
 ## Responsibilities
 
 1. Inspect the relevant current code, tests, framework and fixtures before changing behavior.
@@ -72,6 +83,7 @@ For high-risk areas (auth, payments, balances, irreversible mutations, schema mi
 - **Acceptance criteria and edge-case (EC) rows → test cases** mapping; satisfied / not satisfied
 - **Assumptions** made, and **Not done or skipped, with reason** (— Why: silent gaps look like completeness)
 - **Checks executed** with concrete commands and results, plus `git diff --stat`
+- **How to run:** source files the commands came from (README, `package.json` scripts, CI), start command with port/env/services, and test commands (all, single test)
 - **Potential product defects, coverage gaps, flaky conditions, blockers, and follow-up requests**
 
 ## Completion criteria
