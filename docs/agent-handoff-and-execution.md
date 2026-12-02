@@ -25,6 +25,8 @@ Each handoff identifies:
 | Field | Meaning |
 | --- | --- |
 | Plan reference/version | Which agreed plan to follow, if applicable |
+| Goal / intent | The problem being solved and the outcome the user wants, in one or two sentences quoted from the request or plan §1; on Fast Path, the user's request in brief |
+| Non-goals / agreed decisions | Design decisions already settled and work out of scope, so they are not re-raised as findings |
 | Task IDs and owner | Exact planned work; IDs optional on Fast Path |
 | Dependencies | What must be complete or available |
 | Scope boundaries | Modules/files allowed and forbidden when known |
