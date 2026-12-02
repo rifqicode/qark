@@ -168,9 +168,9 @@ Do not equate all tasks DONE with production-ready. Deployment/release requires 
 
 ## 10. Delegation drivers
 
-For planned work the Orchestrator picks, in order: **Herdr** (automatic when `HERDR_ENV=1` and the official `herdr` skill is readable), host-native subagents, then sequential role-scoped execution.
+For planned work the Orchestrator uses host-native subagents when offered, otherwise sequential role-scoped execution.
 
-With the Herdr driver each specialist is a separate CLI process in its own pane with **no shared conversation context**, so the handoff table in section 3 must be delivered as a self-contained prompt plus files, and the agent's report (same fields) is written to `.ai/runs/<plan-id>/<task-id>.md` and read back by the Orchestrator. Herdr lifecycle states are not verification; Orchestrator validates diff and evidence before recording statuses. Qark keeps approval, file ownership and verification authority; Herdr supplies only pane and process control. Full protocol: [Herdr driver](../integrations/herdr.md). Fast Path never spawns panes.
+Subagents have **no shared conversation context**, so the handoff table in section 3 must be delivered in the prompt itself. Subagent completion is not verification; Orchestrator validates diff and evidence before recording statuses. Fast Path never spawns subagents.
 
 ## 11. Portability rules
 

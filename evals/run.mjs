@@ -47,13 +47,12 @@ if (!cases.length) { console.error('No cases selected.'); process.exit(2); }
 
 const claudeArgs = prompt => ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
   '--plugin-dir', root, '--add-dir', root, '--permission-mode', 'acceptEdits'];
-// Never let an eval run spawn Herdr panes or control the user's Herdr session.
-const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('HERDR_')));
+const env = process.env;
 
 if (!execute) {
   console.log('Dry run: ' + cases.length + ' case(s) x ' + repeat + ' = ' + cases.length * repeat + ' model call(s) would be made. Add --run to execute.\n');
   for (const c of cases) console.log(c.id.padEnd(18) + c.type.padEnd(10) + ' expect ' + JSON.stringify(c.expect) + '\n  ' + c.prompt);
-  console.log('\nCommand per case: claude ' + claudeArgs('<prompt>').join(' ') + '   (cwd: temp copy of evals/fixtures/shop-app, HERDR_* removed)');
+  console.log('\nCommand per case: claude ' + claudeArgs('<prompt>').join(' ') + '   (cwd: temp copy of evals/fixtures/shop-app)');
   process.exit(0);
 }
 

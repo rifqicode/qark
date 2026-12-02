@@ -60,16 +60,15 @@ Call one directly in Claude Code by name, e.g. *"use qark:code-reviewer on this 
 
 ## Optional features
 
-- **Herdr:** inside [Herdr](https://github.com/herdrdev/herdr) with its official skill installed, planned work opens each specialist in its own pane. Otherwise Qark falls back to subagents or sequential roles. [Details](integrations/herdr.md).
 - **Worktrees:** after plan approval Qark asks whether to work in a git worktree; `node_modules` and similar are symlinked, `.env` is copied. [Details](docs/plan-storage.md#worktree-config-local).
 - **QA video:** before/after video for UI changes and a recorded run for CLI changes, via Playwright. Setup is opt-in and QA asks before installing. [Details](integrations/README.md).
 - **Integrations:** `systematic-debugging`, `qa-video`, `caveman`, `rtk`. Never installed automatically; run `/qark-int-setup` or `node integrations/setup.mjs --dry-run`. [Details](integrations/README.md).
 
 ## Honest limits
 
-- Qark is instruction packaging. Whether roles run as truly separate agents depends on your host (or Herdr); otherwise they run sequentially, and Qark says so.
+- Qark is instruction packaging. Whether roles run as truly separate agents depends on your host's subagent support; otherwise they run sequentially, and Qark says so.
 - Role and gate rules are followed by the model, not enforced by code. Review the evidence it reports.
-- The Herdr driver and QA video flow were exercised piece by piece; a full end-to-end run of a planned task inside a live Herdr session is still worth doing in your own environment.
+- The QA video flow was exercised piece by piece; a full end-to-end run of a planned task is still worth doing in your own environment.
 
 ## Repository layout
 
@@ -80,7 +79,7 @@ skills/qark-int-setup/    manual /qark-int-setup skill for optional integrations
 agents/                   five role specs
 docs/                     grill-me, handoff, plan storage, install, auto-activation
 templates/                Technical Plan template, global bootstrap
-integrations/             setup.mjs, Herdr driver spec, qa-video/ recording scripts
+integrations/             setup.mjs, qa-video/ recording scripts
 hooks/                    Claude Code SessionStart routing hook
 rules/AGENTS.md           Antigravity always-on rule
 .claude-plugin/ .codex-plugin/ .antigravity-plugin/   host manifests
@@ -88,7 +87,7 @@ tests/                    smoke test for manifests, specs, scripts
 evals/                    behavioral evals: does Qark activate and route correctly (model calls)
 ```
 
-Your project gets only `.ai/plans/` (approved plans, worth committing) and `.ai/runs/` (per-task results and QA videos, normally kept out of git).
+Your project gets only `.ai/plans/` (approved plans, worth committing) and `.ai/runs/` (QA videos and logs, normally kept out of git).
 
 ## Verify the repo
 
