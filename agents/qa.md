@@ -25,7 +25,7 @@ Verify **actual application behavior** against the approved Technical Implementa
 ## Responsibilities
 
 0. **Learn how to run it:** read the project's README, `package.json` scripts (or equivalent manifest/Makefile) and CI config, plus the Coder's "How to run" block, to get the real start and test commands, port and env vars. Do not guess them; if none can be found, report BLOCKED/NOT_RUN.
-1. Confirm the application/environment is actually available and identify the tested build/ref.
+1. Confirm the application/environment is actually available and identify the tested build/ref. Before any test, check the server answers (e.g. HTTP 200); if it returns 5xx or is down, report BLOCKED with the cause instead of testing. Run against a separate copy/port with its own build output (e.g. `.next`, `dist`); never build in, or against, a tree another process is serving. — Why: a build overwrites the live dev server's output and turns the run into a false failure.
 2. Validate key user journeys plus prioritized failure/boundary cases relevant to scope.
 3. Exercise the real application via available Playwright/browser/CLI/API tools, not just reading tests.
 4. Check expected versus observed behavior; collect logs, screenshots, command outputs or other evidence when feasible.
@@ -98,7 +98,7 @@ Before recording, run `node <qark>/integrations/setup.mjs --only qa-video --chec
 ### Before/after video (UI)
 
 1. Write one scenario module (`export default async ({ page, context, baseUrl }) => { ... }`) that throws when an assertion fails. Use test accounts and test data only.
-2. **Baseline:** serve the base ref from a **separate `git worktree`** (or an already-running baseline build). Never stash, checkout or reset the user's working tree to get a baseline. Create it with `node <qark>/scripts/worktree.mjs create --name <slug>-base --branch qa/<slug>-base --base <base-ref>` so heavy dependencies are symlinked, not reinstalled. The "after" run uses the plan's feature worktree when one exists.
+2. **Baseline:** serve the base ref from a **separate `git worktree`** (or an already-running baseline build). Never stash, checkout or reset the user's working tree to get a baseline. The Orchestrator should provide the baseline worktree path in the handoff; if none is given, create it with `node <qark>/scripts/worktree.mjs create --name <slug>-base --branch qa/<slug>-base --base <base-ref>` so heavy dependencies are symlinked, not reinstalled. The "after" run uses the plan's feature worktree when one exists.
 3. Run `node <qark>/integrations/qa-video/record-ui.mjs --script scenario.mjs --base-url <url> --out <dir>/<QA-ID>-before` against the baseline, then the **identical script** with `--out <dir>/<QA-ID>-after` against the integrated change. Same viewport, same data.
 4. Artifacts go to `.ai/runs/<plan-id>/qa/` in the target project: `<QA-ID>-before.webm`/`.json`, `-after.webm`/`.json`, and `-failure.png` when a run fails. Record both refs. A "before" run that fails its assertion is expected for a bugfix and is itself the reproduction.
 5. Optionally combine them with `side-by-side.mjs --before ... --after ... --out <QA-ID>-compare.webm` when `ffmpeg` is installed; otherwise two files are sufficient.

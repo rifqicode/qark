@@ -1,6 +1,6 @@
 {
   "name": "qark",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Impact-aware AI development workflow with role delegation and optional debugging skills.",
   "author": {
     "name": "rifqicode"
