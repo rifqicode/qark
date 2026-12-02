@@ -33,6 +33,5 @@ Per run, a JSON summary and the raw transcripts are written to `evals/results/` 
 
 - **Nondeterministic.** One run per case is a signal, not proof. Use `--repeat 3` before drawing conclusions from a single failure.
 - **Harness integrity.** If the agent cannot read Qark's own files (permission denied), the run is marked `HARNESS` and fails rather than silently testing a degraded workflow. The runner grants read access to this checkout with `--add-dir`.
-- **No Herdr side effects.** `HERDR_*` variables are removed from the child environment so an eval can never spawn panes or touch your Herdr session.
 - **Evals run in a temp directory** with `--permission-mode acceptEdits`, so file edits there are auto-approved; Bash is not.
 - **Skill detection** counts a `Skill` call naming `qark` or any tool call touching a `qark/.../SKILL.md` path. Context injected by the SessionStart hook alone is not counted as "read".

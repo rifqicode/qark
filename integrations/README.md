@@ -56,7 +56,3 @@ rtk gain
 ```
 
 This installer provides orchestration, not a vendor-specific uninstall/rollback manager. Confirm upstream versions and review third-party code before opting in.
-
-## Herdr delegation driver
-
-Qark does not install Herdr or the Herdr skill. When Qark runs inside Herdr (`HERDR_ENV=1`) and the official `herdr` skill is readable, Orchestrator automatically spawns planned specialist work as visible separate CLI agents in new panes, following that skill for commands. Otherwise it falls back to native subagents or sequential execution. See [Herdr driver](herdr.md).

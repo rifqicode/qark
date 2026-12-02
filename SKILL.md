@@ -54,11 +54,10 @@ Do not trigger systematic-debugging for isolated wording or presentation-only ed
 
 A `SKILL.md` is **instruction packaging**, not a multi-agent runtime. Pick the delegation driver for planned work in this order:
 
-1. **Herdr (automatic):** if `HERDR_ENV=1` and the official `herdr` skill is readable, spawn each specialist as a separate visible CLI agent in its own pane. Read the Herdr skill for commands and follow [Herdr driver](integrations/herdr.md) for Qark's protocol (naming, self-contained handoff prompt, result files, ownership, verification). Running Qark inside Herdr is the user's standing opt-in; no per-task mention of Herdr is needed.
-2. **Native subagents:** only when the Codex, Antigravity, or Claude environment actually exposes them. These are not visible as Herdr panes.
-3. **Sequential:** execute scoped stages one after another and say no independent or parallel subagents were launched.
+1. **Native subagents:** only when the Codex, Antigravity, or Claude environment actually exposes them.
+2. **Sequential:** execute scoped stages one after another and say no independent or parallel subagents were launched.
 
-Fast Path and trivial work never spawn panes. Never invent tool usage, pane launches or independent QA; disclose which driver was used. Qark does not install Herdr or its skill.
+Fast Path and trivial work never spawn subagents. Never invent tool usage, subagent launches or independent QA; disclose which driver was used.
 
 ## Progress and evidence
 
