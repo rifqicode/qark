@@ -203,6 +203,17 @@ assert.match(orch, /Fast Path never asks/);
 assert.match(read('agents/coder.md'), /git rev-parse --show-toplevel/);
 assert.match(read('docs/agent-handoff-and-execution.md'), /\| Worktree \|/);
 assert.match(read('agents/qa.md'), /scripts\/worktree\.mjs create/);
+// Fast Path + verification: rules must agree across files
+assert.match(skillMd, /never spawn subagents, unless the user explicitly asks for a Code Reviewer or QA/);
+assert.match(read('docs/agent-handoff-and-execution.md'), /never spawns subagents, unless the user explicitly asks for a Code Reviewer or QA/);
+assert.match(skillMd, /temporary baseline worktree/);
+assert.match(orch, /temporary QA baseline worktree/);
+assert.match(qa, /Smoke scope/);
+assert.match(qa, /fastpath-<slug>/);
+assert.match(qa, /caused by the change under test[^.]*FAIL/);
+assert.match(orch, /own port, build output and cache/);
+assert.match(qa, /node_modules\/\.vite/);
+assert.match(reviewerMd, /no conclusions about correctness/);
 const wt = resolve(root, 'scripts/worktree.mjs');
 assert.equal(spawnSync(process.execPath, ['--check', wt], { encoding: 'utf8' }).status, 0);
 console.log('PASS: manifests, role specs, QA video tools, review cycle cap, worktree script, eval suite and analyzer, bootstrap JSON, setup syntax');

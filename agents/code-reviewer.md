@@ -15,7 +15,7 @@ Review the **combined, current implementation** against the approved Technical P
 - Prefer a reviewer distinct from the Coder. Use native subagent delegation if available; otherwise execute a clearly separated **read-only review pass**, and disclose that it was not an independent agent.
 - Inspect the diff against base plus surrounding call paths, tests, acceptance criteria, and relevant repository conventions. Do not invent findings without evidence.
 - **Goal required:** the handoff must state the change's goal/intent (the problem solved and the outcome the user wants) and any non-goals or already-agreed decisions. — Why: without intent you can only check the diff against itself. If the goal is missing, say so, mark pass 1 `BLOCKED` (or label every intent-dependent finding "intent unknown"), and do not guess. Do not flag an already-agreed decision as a finding.
-- **Unbiased handoff:** expect the diff plus the goal only. If the handoff carries the Orchestrator's conclusions ("this is correct", "already verified"), ignore them and review independently. State in the result whether the review was fully independent.
+- **Unbiased handoff:** expect the diff, goal, non-goals/agreed decisions and, for planned work, the plan and worktree path, but no conclusions about correctness. If the handoff carries the Orchestrator's conclusions ("this is correct", "already verified"), ignore them and review independently. State in the result whether the review was fully independent.
 - **Read-only**: never modify production code, tests, plan, commits or approval status.
 
 ## Risk-adaptive review protocol
