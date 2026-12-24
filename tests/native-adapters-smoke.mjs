@@ -78,7 +78,7 @@ assert.ok(manifest.integrations.some(x => x.id === 'systematic-debugging'));
 for (const file of ['SKILL.md', 'agents/orchestrator.md', 'docs/agent-handoff-and-execution.md']) {
   assert.match(read(file), /2 review cycles per task|at most \*\*2 cycles per task\*\*/, `${file} must state the review cycle cap`);
 }
-assert.match(read('templates/technical-implementation-plan.md'), /Review cycles used:\*\* 0\/2/);
+assert.match(read('templates/review-progress.md'), /Review cycles used:\*\* 0\/2/);
 assert.match(read('agents/code-reviewer.md'), /Cycle awareness/);
 
 // Behavioral evals: suite shape, fixture, runner dry-run, and the transcript analyzer (no model calls)
@@ -153,6 +153,16 @@ for (const trigger of ['Money', 'Ledger', 'Schema/migrations', 'Vendor integrati
 const template = read('templates/technical-implementation-plan.md');
 for (const heading of ['Non-goals', 'Simplest option considered', 'Edge cases & failure modes']) assert.ok(template.includes(heading), `template missing ${heading}`);
 for (let i = 1; i <= 10; i++) assert.ok(template.includes('EC-' + String(i).padStart(2, '0')), `template missing EC-${i}`);
+for (const text of ['Rollout & rollback', '| Test ID | AC / EC |', '## 8. Revisions']) assert.ok(template.includes(text), `template missing ${text}`);
+assert.ok(template.indexOf('open questions') < template.indexOf('## 6. Tasks'), 'risks and open questions come before tasks');
+// Plan, implementation progress and review are separate files
+assert.doesNotMatch(template, /Work status|NOT_RUN|Review cycles used|delivery gate/, 'plan must not hold progress or review state');
+const progressTpl = read('templates/implementation-progress.md');
+for (const text of ['Work status', '**Worktree:**', 'User feedback', 'delivery gate']) assert.ok(progressTpl.includes(text), `progress template missing ${text}`);
+assert.match(read('templates/review-progress.md'), /created only when the user asks/);
+for (const file of ['SKILL.md', 'docs/plan-storage.md']) {
+  for (const suffix of ['.progress.md', '.review.md']) assert.ok(read(file).includes('<plan-id>' + suffix), `${file} missing ${suffix}`);
+}
 const coderMd = read('agents/coder.md');
 assert.match(coderMd, /Tests first/);
 assert.match(coderMd, /No new exported types/);
@@ -214,6 +224,16 @@ assert.match(qa, /caused by the change under test[^.]*FAIL/);
 assert.match(orch, /own port, build output and cache/);
 assert.match(qa, /node_modules\/\.vite/);
 assert.match(reviewerMd, /no conclusions about correctness/);
+// Code review and QA are on request only: rules must agree across files
+assert.match(skillMd, /Review and QA on request only/);
+assert.match(skillMd, /Plan approval is not such a request/);
+assert.match(read('skills/qark/SKILL.md'), /only when the user explicitly asks/);
+assert.match(orch, /only on explicit user request/);
+assert.match(read('docs/agent-handoff-and-execution.md'), /\*\*on request only\*\*/);
+assert.match(template, /run only when the user asks/);
+assert.match(read('templates/global-bootstrap.md'), /only when the user explicitly asks/);
+assert.match(reviewerMd, /description: Use only when the user explicitly asks/);
+assert.match(qa, /description: Use only when the user explicitly asks/);
 const wt = resolve(root, 'scripts/worktree.mjs');
 assert.equal(spawnSync(process.execPath, ['--check', wt], { encoding: 'utf8' }).status, 0);
 console.log('PASS: manifests, role specs, QA video tools, review cycle cap, worktree script, eval suite and analyzer, bootstrap JSON, setup syntax');

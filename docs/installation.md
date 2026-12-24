@@ -52,7 +52,7 @@ your-project/
 └── src/
 ```
 
-The Orchestrator creates and maintains the canonical plan in `.ai/plans/`. Codex, Antigravity, and Claude should all target that one file. CLI-specific copies are not automatically synchronized by this skill version.
+The Orchestrator creates and maintains the canonical plan in `.ai/plans/`, with separate progress and review files beside it. Codex, Antigravity, and Claude should all target those same files. CLI-specific copies are not automatically synchronized by this skill version.
 
 ## Update
 

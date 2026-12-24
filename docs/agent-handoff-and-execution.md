@@ -1,4 +1,4 @@
-# Agent Handoff & Execution Architecture (v0.4.3)
+# Agent Handoff & Execution Architecture (v0.4.4)
 
 > Status: **Draft**. This document defines proposed orchestration behavior, not an implemented runtime. See [README](../README.md).
 
@@ -12,8 +12,8 @@ Coordinate five portable roles (Orchestrator, Researcher, Coder, Code Reviewer, 
 - **Specialists are the execution plane.** Receive a bounded assignment identified by a task ID *in the Technical Plan* for planned work, or a concise scoped instruction for Fast Path; report progress and evidence, but do not amend approved scope or approve their own work.
 - **Researcher is read-only.** May be invoked before planning or again during triage when further codebase investigation is necessary.
 - **Grill Me** is an Orchestrator-led challenge protocol at intake and after research, not a new approval authority. See [Grill Me](grill-me.md).
-- **Code Reviewer** performs read-only static review on the integrated changes after automated checks and before QA. Critical/high findings must be fixed and re-reviewed. If host cannot launch a separate reviewer, disclose a sequential role-scoped pass.
-- **QA is independent of implementation.** Validates running behavior and reports defects, not silent production-code fixes.
+- **Code Reviewer** runs only when the user asks. Performs read-only static review on the integrated changes after automated checks, and before QA when both are requested. Critical/high findings must be fixed and re-reviewed. If host cannot launch a separate reviewer, disclose a sequential role-scoped pass.
+- **QA is independent of implementation** and runs only when the user asks. Validates running behavior and reports defects, not silent production-code fixes.
 - **Human is the decision authority** for materially altered scope, major architecture changes, risky irreversible operations, and final release authorization where applicable.
 
 ## 3. Handoff protocol (no extra Task Contract document)
@@ -70,9 +70,13 @@ flowchart TD
     E --> V
     V --> K{New material impact?}
     K -->|Yes: pause affected work| P
-    K -->|No| C[Code review gate for nontrivial changes]
+    K -->|No| W{User asked for review or QA?}
+    W -->|No: report both as NOT_RUN| X
+    W -->|Review, or both| C[Code review gate]
+    W -->|QA only| Q
     C -->|Critical/high finding: fix and re-review| E
-    C -->|PASS or proportionate Fast Path review| Q[Applicable runtime QA and evidence report]
+    C -->|PASS, QA requested| Q[Applicable runtime QA and evidence report]
+    C -->|PASS, review only| X
     D --> X[Report]
     Q --> X
     X --> U
@@ -110,7 +114,7 @@ Parallel work is not considered integrated until combined changes are checked fo
 **Verification statuses:** NOT_RUN, PASS, FAIL, BLOCKED.
 
 - Agent updates on meaningful transitions: started, completed, blocked, and retest.
-- Orchestrator alone consolidates task statuses into the Technical Plan when one exists; Fast Path may be reported directly.
+- Orchestrator alone consolidates task statuses into the plan's progress file, and requested review/QA results into its review file ([Plan Storage](plan-storage.md)); Fast Path may be reported directly.
 - A Coder task may be DONE with verification NOT_RUN; it does **not** mean the feature is QA-approved.
 - QA may finish its assigned validation task (DONE) while reporting verification FAIL and defects.
 - A BLOCKED item includes reason and an owner/action to unblock.
@@ -127,12 +131,14 @@ Example (illustrative only):
 
 ## 7. Integration, code review and QA gates
 
-Before QA, Orchestrator confirms a testable combined state and reports:
+Code review and QA are **on request only** ([SKILL.md](../SKILL.md) step 8). Without a request, the Orchestrator stops after automated checks and reports both as NOT_RUN.
+
+Before a requested review or QA, Orchestrator confirms a testable combined state and reports:
 - Which changes are present and whether merge/file conflicts were resolved.
 - Checks actually run (e.g., lint, typecheck, unit/integration tests, build).
 - Known failures, missing checks, tool limitations, and the exact test target/environment.
 
-For nontrivial changes, Code Reviewer must inspect the combined diff, relevant context and tests. Record reviewed ref, severity, file/symbol evidence and PASS/FAIL/BLOCKED/NOT_RUN separately from automated test results. CRITICAL/HIGH findings block QA and route back to implementation and review; MEDIUM requires a documented disposition. A separate agent is preferred but not guaranteed by the host. Trivial Fast Path changes may use proportional self-review.
+When review is requested, Code Reviewer must inspect the combined diff, relevant context and tests. Record reviewed ref, severity, file/symbol evidence and PASS/FAIL/BLOCKED/NOT_RUN separately from automated test results. CRITICAL/HIGH findings block QA and route back to implementation and review; MEDIUM requires a documented disposition. A separate agent is preferred but not guaranteed by the host.
 
 QA validates against the **approved plan where one exists**, or explicitly requested Fast Path behavior, not just assertions or tests written by the Coder. Where supported, QA captures enough evidence to reproduce a defect. Evidence by change type (UI video, CLI-product video, backend integration/replay tests) is defined once in [QA](../agents/qa.md) and [Backend QA](backend-qa.md). When the required environment or tool is unavailable, report verification BLOCKED or NOT_RUN rather than PASS.
 
@@ -144,7 +150,7 @@ Orchestrator triages:
 
 | Finding | Route |
 | --- | --- |
-| Production behavior defect | Coder (fix plus regression test), then QA retest |
+| Production behavior defect | Coder (fix plus regression test), then QA retest if QA was requested |
 | Missing/incorrect automated test | Coder (or a test-only Coder for high-risk areas) |
 | Unknown current behavior or root cause | Researcher |
 | Environment/tool unavailable | Unblock environment or report limitation |
@@ -152,7 +158,7 @@ Orchestrator triages:
 
 Avoid endless retry loops. **After two failed fix/retest attempts on the same finding, require a root-cause review** rather than another unexamined patch. This is a review trigger, not a hard ban on further work.
 
-**Review cycle cap:** a Code Reviewer FAIL, Coder fix and re-review is one cycle. Allow at most **2 cycles per task**. If the gate still FAILS after the second re-review, the Orchestrator stops the automatic loop, performs a root-cause review, and asks the user to decide: accept the risk with a documented disposition, change scope or design, direct a specific fix, or stop. Each cycle's findings and the `Review cycles used: N/2` count are recorded in the plan (or the final report on Fast Path).
+**Review cycle cap:** a Code Reviewer FAIL, Coder fix and re-review is one cycle. Allow at most **2 cycles per task**. If the gate still FAILS after the second re-review, the Orchestrator stops the automatic loop, performs a root-cause review, and asks the user to decide: accept the risk with a documented disposition, change scope or design, direct a specific fix, or stop. Each cycle's findings and the `Review cycles used: N/2` count are recorded in the review file (or the final report on Fast Path).
 
 ## 9. Orchestrator final report
 

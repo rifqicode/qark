@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Independently verifies actual application behavior and reports reproducible defects.
+description: Use only when the user explicitly asks for QA. Independently verifies actual application behavior and reports reproducible defects.
 mainAgent: false
 subagent: true
 model: inherit
