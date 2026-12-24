@@ -1,4 +1,4 @@
-# Agent Handoff & Execution Architecture (v0.4.2)
+# Agent Handoff & Execution Architecture (v0.4.3)
 
 > Status: **Draft**. This document defines proposed orchestration behavior, not an implemented runtime. See [README](../README.md).
 
@@ -31,7 +31,7 @@ Each handoff identifies:
 | Dependencies | What must be complete or available |
 | Scope boundaries | Modules/files allowed and forbidden when known |
 | Acceptance criteria | Relevant requirements in the plan |
-| Worktree | Absolute path and branch for planned work (agents verify toplevel and branch before editing); N/A on Fast Path |
+| Worktree | Absolute path and branch for planned work (agents verify toplevel and branch before editing); N/A on Fast Path, except a QA baseline worktree |
 | Environment/tool access | What may actually be run |
 | Expected evidence | Code diff, test output, logs, screenshots, repro, etc. |
 
@@ -170,7 +170,7 @@ Do not equate all tasks DONE with production-ready. Deployment/release requires 
 
 For planned work the Orchestrator uses host-native subagents when offered, otherwise sequential role-scoped execution.
 
-Subagents have **no shared conversation context**, so the handoff table in section 3 must be delivered in the prompt itself. Subagent completion is not verification; Orchestrator validates diff and evidence before recording statuses. Fast Path never spawns subagents.
+Subagents have **no shared conversation context**, so the handoff table in section 3 must be delivered in the prompt itself. Subagent completion is not verification; Orchestrator validates diff and evidence before recording statuses. Fast Path never spawns subagents, unless the user explicitly asks for a Code Reviewer or QA.
 
 ## 11. Portability rules
 
