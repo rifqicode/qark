@@ -14,7 +14,9 @@ When the Impact Gate requires a plan, use the **target project root**:
 example-project/
 ├── .ai/
 │   └── plans/
-│       └── PLAN-20261110-feature.md   # canonical, writable
+│       ├── PLAN-20261110-feature.md            # contract the user approves
+│       ├── PLAN-20261110-feature.progress.md   # implementation status, after approval
+│       └── PLAN-20261110-feature.review.md     # code review / QA, only when requested
 ├── .claude/
 │   └── plans/                         # optional generated link/read-only mirror
 ├── .gemini/
@@ -25,11 +27,18 @@ example-project/
 ```
 
 - `qark` is the **global/shared workflow specification**; it is not the home for project-specific plans.
+- Each file has one job; do not repeat content between them, refer to IDs instead:
+
+  | File | Holds | Created | Changes |
+  | --- | --- | --- | --- |
+  | `<plan-id>.md` | scope, design, criteria, edge cases, risks, tasks, test strategy | before approval | after approval, only via Revisions with user approval |
+  | `<plan-id>.progress.md` | task status, checks, worktree, in-scope feedback, delivery gate | after approval | throughout implementation |
+  | `<plan-id>.review.md` | review findings and cycles, QA results | when the user asks for review or QA | each review or QA round |
 - One plan, one canonical path. Do **not** allow three agents to separately write three different copies.
 - Each CLI adapter receives the same absolute resolved project path at runtime (derived from workspace; **not** hardcoded into Git).
 - If the host insists on writing under its own plans directory, the adapter must reconcile/merge to canonical through Orchestrator before the plan is considered current. Prefer links over copies when practical.
 - A required plan is project state and **should be committed to the target repository** (unless sensitive information makes a private location more appropriate). Do not create placeholder plans for Fast Path.
-- Orchestrator is the single writer of plan status/decision updates when a plan exists. Fast Path progress and evidence may be reported directly; specialists only return findings.
+- Orchestrator is the single writer of all three files when a plan exists. Fast Path progress and evidence may be reported directly; specialists only return findings.
 - Plan ID/version identifies all handoffs. Do not overwrite approved decisions silently.
 
 ## If per-CLI root storage is mandatory

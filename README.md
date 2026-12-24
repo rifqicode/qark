@@ -34,15 +34,19 @@ flowchart TD
     P --> C[Coder: code + tests]
     C --> V[Automated checks]
     F --> V
-    V --> CR[Code Reviewer: read-only gate]
+    V --> X[Report with evidence]
+    X -.->|You ask for review| CR[Code Reviewer: read-only gate]
+    X -.->|You ask for QA| Q[QA: real behavior + video evidence]
     CR -->|Critical/high: fix and re-review| C
-    CR -->|PASS| Q[QA: real behavior + video evidence]
-    Q --> X[Report with evidence]
+    CR -->|PASS| X
+    Q --> X
 ```
 
 - **Fast Path:** explicit, isolated, reversible, low impact (typo, wording, presentation-only UI). Change and run proportionate checks. No plan.
 - **Research:** unclear impact, or a bug or failing test. Read-only, evidence first, then re-decide.
 - **Impact Gate:** business rules, data integrity, security, API/schema contracts, integrations, or architecture. Grill Me, then a plan in `<your-project>/.ai/plans/`, then **your approval** before implementation.
+
+Code review and QA run **only when you ask** (e.g. *"review it"*, *"run QA"*, or *"implement, then review and QA"* up front). Otherwise Qark stops after automated checks and reports both as `NOT_RUN`.
 
 Discussing or planning is never permission to edit.
 
@@ -53,8 +57,8 @@ Discussing or planning is never permission to edit.
 | [**Orchestrator**](agents/orchestrator.md) | Talks to you, owns the plan, delegates, writes the final report. |
 | [**Researcher**](agents/researcher.md) | Read-only investigation with file and symbol evidence. |
 | [**Coder**](agents/coder.md) | Implements the approved scope and its tests. |
-| [**Code Reviewer**](agents/code-reviewer.md) | Read-only review of the diff against the goal before QA. Max 2 fix cycles, then escalates to you. |
-| [**QA**](agents/qa.md) | Verifies real behavior independently of the Coder's claims. |
+| [**Code Reviewer**](agents/code-reviewer.md) | On request: read-only review of the diff against the goal. Max 2 fix cycles, then escalates to you. |
+| [**QA**](agents/qa.md) | On request: verifies real behavior independently of the Coder's claims. |
 
 Call one directly in Claude Code by name, e.g. *"use qark:code-reviewer on this diff"*. Subagents share no context, so include the goal and non-goals in the prompt. Shared rules: [SKILL.md](SKILL.md), [handoff](docs/agent-handoff-and-execution.md).
 
@@ -78,7 +82,7 @@ skills/qark/SKILL.md      native plugin entrypoint (thin router)
 skills/qark-int-setup/    manual /qark-int-setup skill for optional integrations
 agents/                   five role specs
 docs/                     grill-me, handoff, plan storage, install, auto-activation
-templates/                Technical Plan template, global bootstrap
+templates/                plan, progress and review templates, global bootstrap
 integrations/             setup.mjs, qa-video/ recording scripts
 hooks/                    Claude Code SessionStart routing hook
 rules/AGENTS.md           Antigravity always-on rule
@@ -87,7 +91,7 @@ tests/                    smoke test for manifests, specs, scripts
 evals/                    behavioral evals: does Qark activate and route correctly (model calls)
 ```
 
-Your project gets only `.ai/plans/` (approved plans, worth committing) and `.ai/runs/` (QA videos and logs, normally kept out of git).
+Your project gets only `.ai/plans/` (`<plan-id>.md` is the approved plan, `.progress.md` tracks implementation, `.review.md` holds review/QA you asked for; worth committing) and `.ai/runs/` (QA videos and logs, normally kept out of git).
 
 ## Verify the repo
 

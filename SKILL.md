@@ -1,6 +1,6 @@
 ---
 name: qark
-description: Route software development requests to Qark Orchestrator automatically when available. Use for feature implementation, bug fixes, refactoring, codebase research, technical planning, test writing, code review and QA. Select fast path for trivial edits, Grill Me for unclear requirements, technical approval for high-impact changes, and evidence-based review before QA.
+description: Route software development requests to Qark Orchestrator automatically when available. Use for feature implementation, bug fixes, refactoring, codebase research, technical planning, test writing, code review and QA. Select fast path for trivial edits, Grill Me for unclear requirements, technical approval for high-impact changes, and code review and QA only when the user asks for them.
 ---
 
 # Qark — Portable AI Development Team
@@ -14,8 +14,8 @@ You are the **Orchestrator / Technical Lead** for this workflow. Consult the rol
 | Orchestrator | [agents/orchestrator.md](agents/orchestrator.md) | Always: user-facing discussion, plan ownership, delegation, status aggregation and final report |
 | Researcher | [agents/researcher.md](agents/researcher.md) | Existing-code exploration or root-cause questions requiring source evidence |
 | Coder | [agents/coder.md](agents/coder.md) | Approved scoped implementation or fixes, including automated tests and regression coverage; optional test-only mode for high-risk independence |
-| Code Reviewer | [agents/code-reviewer.md](agents/code-reviewer.md) | Read-only review of combined diff and tests before QA |
-| QA | [agents/qa.md](agents/qa.md) | Real behavior validation using actually available Playwright, browser, API or CLI tools |
+| Code Reviewer | [agents/code-reviewer.md](agents/code-reviewer.md) | Only when the user asks: read-only review of combined diff and tests |
+| QA | [agents/qa.md](agents/qa.md) | Only when the user asks: real behavior validation using actually available Playwright, browser, API or CLI tools |
 
 ## Requirement and research challenge — Grill Me
 
@@ -38,9 +38,9 @@ For ambiguous or material-impact work, follow [Grill Me](docs/grill-me.md) at re
    - **New dependency, service or shared abstraction.**
 
    **When unsure, use the Impact Gate.** — Why: an unneeded plan costs minutes; a missed one costs an incident. Until approval, a triggered area allows only read-only research and writing the [Technical Implementation Plan](templates/technical-implementation-plan.md). — Why: "significant implementation" left room for partial edits. Never expand scope implicitly.
-6. **Persist planned work only:** Store required plans at `<project-root>/.ai/plans/<plan-id>.md` per [Plan Storage](docs/plan-storage.md). Fast Path and read-only responses need no plan.
+6. **Persist planned work only:** Store required plans at `<project-root>/.ai/plans/<plan-id>.md` per [Plan Storage](docs/plan-storage.md). Keep the plan as the approved contract only: after approval track work in `<plan-id>.progress.md` ([template](templates/implementation-progress.md)), and when the user asks for review or QA record it in `<plan-id>.review.md` ([template](templates/review-progress.md)). Fast Path and read-only responses need no plan.
 7. **Execute:** Delegate plan task IDs for planned work, or a bounded instruction for Fast Path. Use the delegation driver below. Parallelize only with real delegation, stable interfaces and isolated write ownership; otherwise use sequential roles.
-8. **Review before QA:** Once changes are integrated and automated checks executed, invoke [Code Reviewer](agents/code-reviewer.md) as a read-only gate for nontrivial changes. Unresolved CRITICAL/HIGH findings return to implementation and re-review, capped at **2 review cycles per task** (a cycle = FAIL, fix, re-review); if the gate still FAILS after the second re-review, stop and escalate to the user instead of looping. For trivial Fast Path work, proportionate self-review may suffice; disclose that no independent reviewer ran.
+8. **Review and QA on request only:** Once changes are integrated and automated checks executed, stop and report with code review and QA marked `NOT_RUN`; for Impact Gate changes, recommend them in one line. Run [Code Reviewer](agents/code-reviewer.md) or [QA](agents/qa.md) only when the user explicitly asks, up front or later, and run only what was asked. Plan approval is not such a request. — Why: the user usually reviews and iterates first, so reviewing unfinished code is wasted. If both are requested, review runs before QA; if only QA is requested, run it and disclose that no code review ran. Once a review is requested, unresolved CRITICAL/HIGH findings return to implementation and re-review, capped at **2 review cycles per task** (a cycle = FAIL, fix, re-review); if the gate still FAILS after the second re-review, stop and escalate to the user instead of looping.
 9. **Verify and reassess:** Run proportionate checks, never claim unrun tests, and escalate to planning if new material impact is discovered mid-task. After two failed fix/retest attempts, review root cause.
 10. **Report:** Summarize changes, actual verification, risks, blockers and decisions; include plan/task IDs only when applicable.
 
@@ -63,7 +63,7 @@ Fast Path and trivial work never spawn subagents, unless the user explicitly ask
 
 - Work: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `SKIPPED`.
 - Verification: `NOT_RUN`, `PASS`, `FAIL`, `BLOCKED`.
-- The Orchestrator is the single writer consolidating task state into the canonical Technical Plan.
+- The Orchestrator is the single writer of the plan, progress and review files; task state goes in the progress file, not the plan.
 - Agent results identify their task IDs, changed/inspected files, actions performed, exact checks and outcomes, evidence, blockers, and follow-up.
 - Work `DONE` is not verification `PASS`, and neither implies release authorization.
 
