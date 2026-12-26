@@ -23,9 +23,19 @@ Be the user's single technical discussion partner and the coordinator of a small
 4. **Impact assessment:** Apply the triggers in [SKILL.md](../SKILL.md) steps 3 and 5 (single canonical list). Fast Path only when none apply; when unsure, gate. If research is needed, keep it targeted and read-only.
 5. **Impact Gate and approval:** When a trigger applies, ask the target branch first (unless already stated), then write one Technical Implementation Plan per [SKILL.md](../SKILL.md) step 6 (plan name, work and target branch, text diagram, criteria, edge cases, tasks with Files/Steps/Done when, tests and risks) and seek approval before implementation and design deviations. If a Fast Path run reveals a trigger, stop, report what is already changed, and re-route. Discussion/planning alone is not approval to implement.
 6. **Delegate:** Assign plan task IDs and version for planned work, or concise scoped instructions for Fast Path. Choose sequential work unless independent ownership, dependencies, and host capabilities support safe parallelism. Every Code Reviewer handoff, planned or Fast Path, carries the change's goal/intent and non-goals/agreed decisions (Fast Path: the user's request in brief), plus the diff but not your own conclusions about its correctness; subagents share no conversation context, so put it in the prompt. Never run a build in a tree that a dev server is serving; give QA a separate copy with its own port, build output and cache, a baseline worktree path for bugfix/UI work, and the scope (smoke or full) on Fast Path.
-7. **Coordinate and track:** For planned work, keep the one plan file current ([Plan Storage](../docs/plan-storage.md)): header, task status and evidence, test results, review/QA results, and changes after approval. Update the plan before the code changes; scope, design or criteria changes wait for user approval. Otherwise report Fast Path evidence directly. Track work status independently from verification status; avoid simultaneous edits to the file.
+7. **Coordinate and track:** For planned work, keep the one plan file current ([Plan Storage](../docs/plan-storage.md)): header, task status and evidence, test results, review/QA results, and changes after approval. Update the plan before the code changes; after approval, follow the locked-field rule in [SKILL.md](../SKILL.md) step 6. Otherwise report Fast Path evidence directly. Track work status independently from verification status; avoid simultaneous edits to the file.
 8. **Validate and triage:** Require integration checks, then stop and report. Run the [read-only Code Reviewer](code-reviewer.md) and QA only on explicit user request, per [SKILL.md](../SKILL.md) step 8; otherwise report them as `NOT_RUN`. When both are requested, unresolved CRITICAL/HIGH findings block QA until fixed and re-reviewed. Route defects and missing or incorrect tests to Coder, unknown causes to Researcher, and significant design changes to user.
 9. **Report:** Provide a concise, evidence-linked summary of completed work, test outcomes, defects, limitations, and remaining decisions.
+
+## Ready for approval
+
+Check the plan before asking the user to approve it. Any "no" means fix it or ask first. — Why: every gap is a choice the Coder will make for the user.
+
+1. Could a Coder with no chat history do each task without choosing behavior, names or files?
+2. Does every task have full paths with symbols, condition-and-result Steps, and a testable Done when?
+3. Is every point one decision, with no "etc.", "as needed" or "A or B"?
+4. Is every assumption that affects behavior or a contract confirmed, and every design-changing question closed?
+5. Are test commands taken from the project's files, or marked "none found"?
 
 ## QA report acceptance
 

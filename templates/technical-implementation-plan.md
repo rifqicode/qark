@@ -14,8 +14,17 @@ One file per piece of work: plan, progress, review and QA. It is the source of t
                                          reported
 
 Anything changes after approval? Update this file first, then the code.
-  within scope             ──► edit the section ──► add a row in §8
-  scope / design / AC      ──► PENDING row in §8 ──► user approves ──► edit §1-6, bump version
+  status, evidence, test result, review/QA,
+  header Status/Now/Next/Worktree   ──► just update
+  anything else                     ──► PENDING row in §8 ──► user approves ──► edit, bump version
+  (a user instruction that states the exact change counts as approval)
+
+Write it so another agent cannot guess differently:
+  - One decision per point. "A or B" is an open question in §4, not a design.
+  - No "etc.", "as needed", "if necessary", "properly" or "handle errors".
+  - Name exact paths, symbols, fields, types, status codes and error values.
+  - Unverified beliefs are assumptions in §4. One that affects behavior or a contract
+    needs the user's confirmation before approval.
 
 Keep it short. Never invent paths, tests or results.
 -->
@@ -43,7 +52,7 @@ After:   Client ──► API ──► Queue ──► Worker ──► DB
 - **Existing code:** [path:symbol, verified finding; label assumptions]
 - **Approach:** [what and why]
 - **Simplest option considered:** [the smallest change that could work; if not chosen, which AC it fails. List every new abstraction, dependency or file.]
-- **Contracts affected:** [API, schema, states, events; or N/A]
+- **Contracts affected:** [exact field names, types, states, status codes or error values; or N/A]
 - **Rollout & rollback:** [deploy order, old/new compatibility, how to undo including written data; or N/A: reason]
 - **Grill Me:** [readiness NN% (heuristic) and key decisions; or why skipped]
 
@@ -67,11 +76,17 @@ EC-09 concurrency           EC-10 rounding/currency
 ## 4. Risks & open questions
 
 - **R-01:** [risk] → [mitigation and how it is verified]
+- **A-01:** [assumption] → affects behavior or a contract: yes / no · confirmed: yes / no
 - **Q-01:** [question; an open question that changes the design blocks approval]
 
 ## 5. Tasks
 
-<!-- Do not ask for approval while any task lacks Files, Steps or Done when. -->
+<!--
+Do not ask for approval while any task lacks Files, Steps or Done when.
+Files: full path, symbol, and (new) or (modify). A folder is not enough.
+Steps: each one names the condition and the resulting behavior.
+Done when: a test ID or command plus its expected result.
+-->
 
 | ID | Task | Covers | Depends on | Status | Evidence / blocker |
 | --- | --- | --- | --- | --- | --- |
@@ -82,16 +97,19 @@ Status: TODO / IN_PROGRESS / BLOCKED / DONE / SKIPPED. `DONE` is not `PASS`.
 ### IMP-01: [short title]
 
 - **Owner:** Coder
-- **Files:** `[path]` → `[symbol]`
+- **Files:** `[path]` → `[symbol]` (new / modify)
 - **Steps:**
-  1. [behavior to change, not a copy of the code]
+  1. [when this condition, do this behavior; not a copy of the code]
   2. [next step, including the tests to add]
 - **Watch out:** [transaction, ordering, compatibility; or none]
-- **Done when:** [checkable result, e.g. T-01 PASS]
+- **Done when:** [test ID or command + expected result, e.g. T-01 PASS]
 
 ## 6. Tests
 
-<!-- Every AC and every EC row in §3 appears here, or under Coverage gaps. -->
+<!--
+Every AC and every EC row in §3 appears here, or under Coverage gaps.
+Fill Command from the project's own files before approval; if none exists, write "none found".
+-->
 
 | ID | Covers | Scenario and expected result | Layer | Command | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -127,6 +145,6 @@ None
 <!--
 | Version | Change | Reason | Approval |
 | --- | --- | --- | --- |
-| v1 | [in-scope change or feedback] | [why] | not needed |
+| v1 | [change the user stated exactly] | [why] | APPROVED (user instruction) |
 | v2 | [scope/design/AC change] | [why] | PENDING / APPROVED |
 -->

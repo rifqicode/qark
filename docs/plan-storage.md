@@ -32,12 +32,12 @@ example-project/
 - **Source of truth:** update the plan first, then the code. Sections 1-6 always show the current approved version; section 8 keeps the short history.
 
   ```text
-  change requested ──► within scope? ── yes ──► update plan ──► change code
-                            │
-                            no ──► PENDING in §8 ──► user approves ──► update §1-6 ──► change code
+  change needed ──► status, evidence, results, review/QA, progress header? ── yes ──► update
+                                       │
+                                       no ──► PENDING in §8 ──► user approves ──► update plan ──► change code
   ```
 
-- **Locked after approval:** scope, design, criteria, task and test definitions, and target branch change only with user approval. Status, evidence, test results, review and QA are updated as work happens.
+- **Locked after approval:** everything except status, evidence, test results, review/QA and the header's Status, Now, Next and Worktree. That includes task Files, Steps, Done when and tests. A user instruction that states the exact change counts as approval and is still recorded in section 8.
 - One plan, one canonical path. Do **not** allow three agents to separately write three different copies.
 - Each CLI adapter receives the same absolute resolved project path at runtime (derived from workspace; **not** hardcoded into Git).
 - If the host insists on writing under its own plans directory, the adapter must reconcile/merge to canonical through Orchestrator before the plan is considered current. Prefer links over copies when practical.

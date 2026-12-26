@@ -155,6 +155,9 @@ for (const heading of ['Non-goals', 'Simplest option considered', 'Acceptance cr
 for (let i = 1; i <= 10; i++) assert.ok(template.includes('EC-' + String(i).padStart(2, '0')), `template missing EC-${i}`);
 assert.match(template, /Rollout & rollback/);
 assert.match(template, /Start each EC row or N\/A entry with its category name/);
+for (const text of ['cannot guess differently', '**A-01:**', '(new / modify)', 'none found']) assert.ok(template.includes(text), `template missing ${text}`);
+assert.match(skillMd, /After approval, only these may change without asking/);
+assert.match(read('agents/orchestrator.md'), /## Ready for approval/);
 for (let i = 1; i <= 8; i++) assert.match(template, new RegExp(`^## ${i}\\. `, 'm'), `template missing section ${i}`);
 assert.ok(template.indexOf('open questions') < template.indexOf('## 5. Tasks'), 'risks and open questions come before tasks');
 // One plan file holds everything and stays current
