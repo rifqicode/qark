@@ -65,7 +65,8 @@ function prepare(work, seed) {
       '-c', 'core.hooksPath=/dev/null', ...argv], { cwd: work, encoding: 'utf8' });
     if (done.status !== 0) throw new Error('git ' + argv.join(' ') + ': ' + done.stderr);
   };
-  git('init', '-q', '-b', 'main');
+  git('init', '-q');
+  git('symbolic-ref', 'HEAD', 'refs/heads/main'); // `init -b` needs git 2.28+
   git('add', '-A');
   git('commit', '-q', '-m', 'fixture');
 }
