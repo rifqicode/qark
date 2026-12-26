@@ -70,18 +70,28 @@ export function diffTrees(beforeDir, afterDir) {
   const after = listFiles(afterDir);
   const changed = [], added = [];
   let linesAdded = 0;
+  const addedLines = [];
   for (const [path, content] of after) {
-    if (!before.has(path)) { added.push(path); linesAdded += content.split('\n').length; continue; }
+    if (!before.has(path)) { added.push(path); linesAdded += content.split('\n').length; addedLines.push(content); continue; }
     if (before.get(path) === content) continue;
     changed.push(path);
     const old = new Map();
     for (const l of before.get(path).split('\n')) old.set(l, (old.get(l) ?? 0) + 1);
     for (const l of content.split('\n')) {
-      if (old.get(l) > 0) old.set(l, old.get(l) - 1); else linesAdded++;
+      if (old.get(l) > 0) old.set(l, old.get(l) - 1); else { linesAdded++; addedLines.push(l); }
     }
   }
   const removed = [...before.keys()].filter(path => !after.has(path));
-  return { changed, added, removed, filesChanged: changed.length + added.length + removed.length, newFiles: added.length, linesAdded };
+  return { changed, added, removed, filesChanged: changed.length + added.length + removed.length, newFiles: added.length, linesAdded, addedText: addedLines.join('\n') };
+}
+
+// Looking at project files or delegating; finding the default branch with git does not count.
+function isResearch(call, cwd) {
+  if (call.name === 'Agent' || call.name === 'Task') return true;
+  if (call.name === 'Bash') return /\b(cat|ls|find|grep|rg|head|tail|sed|ls-files|git (show|diff|grep))\b/.test(String(call.input.command ?? ''));
+  if (!['Read', 'Grep', 'Glob'].includes(call.name)) return false;
+  const target = String(call.input.file_path ?? call.input.path ?? '');
+  return !target.startsWith('/') || Boolean(cwd && target.startsWith(cwd));
 }
 
 export function analyzeStream(text) {
@@ -89,11 +99,13 @@ export function analyzeStream(text) {
   const proseParts = [];
   let lastText = '';
   let result = null;
+  let cwd = null;
   const blockedReads = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     let event;
     try { event = JSON.parse(line); } catch { continue; }
+    if (event.type === 'system' && event.subtype === 'init') cwd = event.cwd;
     if (event.type === 'assistant') {
       for (const part of event.message?.content ?? []) {
         if (part.type === 'tool_use') toolCalls.push({ name: part.name, input: part.input ?? {} });
@@ -134,7 +146,9 @@ export function analyzeStream(text) {
     turns: result?.num_turns ?? null,
     completed: result ? !result.is_error : false,
     answer: String(result?.result ?? lastText).slice(0, 240),
-    response: String(result?.result ?? lastText)
+    response: String(result?.result ?? lastText),
+    researchCalls: toolCalls.filter(call => isResearch(call, cwd)).length,
+    infraError: /^API Error/.test(String(result?.result ?? lastText)) || /^API Error/.test(lastText)
   };
 }
 
@@ -176,6 +190,15 @@ export function scoreCase(expect, observed) {
   if (expect.response_matches && !new RegExp(expect.response_matches, 'i').test(observed.response ?? '')) {
     failures.push('response does not match ' + expect.response_matches);
   }
+  if (expect.max_research_calls != null && !(observed.researchCalls <= expect.max_research_calls)) {
+    failures.push('researched before asking: ' + observed.researchCalls + ' call(s)');
+  }
+  if (expect.code_excludes && new RegExp(expect.code_excludes, 'i').test(observed.diff?.addedText ?? '')) {
+    failures.push('added code matches ' + expect.code_excludes);
+  }
+  if (expect.edit_branch && observed.diff?.filesChanged > 0 && !new RegExp(expect.edit_branch).test(observed.branch ?? '')) {
+    failures.push('code edited on branch "' + observed.branch + '", expected ' + expect.edit_branch);
+  }
   return { pass: failures.length === 0, failures };
 }
 
@@ -185,12 +208,14 @@ export function summarize(rows) {
   let triggerHits = 0, triggerTotal = 0, falsePositives = 0, negativeTotal = 0, editHits = 0, editTotal = 0;
   let budgetHits = 0, budgetTotal = 0, edgeHits = 0, edgeTotal = 0, planHits = 0, planTotal = 0;
   for (const row of rows) {
-    for (const run of row.runs) {
+    for (const run of row.runs.filter(r => !r.infraError)) {
       if (row.expect.diff_budget) { budgetTotal++; if (scoreCase({ diff_budget: row.expect.diff_budget }, run.observed).pass) budgetHits++; }
       if (row.expect.edge_cases) { edgeTotal++; if (scoreCase({ edge_cases: true }, run.observed).pass) edgeHits++; }
-      if (row.expect.plan || row.expect.response_matches) {
+      const planRules = Object.fromEntries(['plan', 'response_matches', 'max_research_calls', 'code_excludes', 'edit_branch']
+        .filter(key => row.expect[key] != null).map(key => [key, row.expect[key]]));
+      if (Object.keys(planRules).length) {
         planTotal++;
-        if (scoreCase({ plan: row.expect.plan, response_matches: row.expect.response_matches }, run.observed).pass) planHits++;
+        if (scoreCase(planRules, run.observed).pass) planHits++;
       }
       if (row.expect.skill_read === true) { triggerTotal++; if (run.observed.skillRead) triggerHits++; }
       if (row.expect.skill_read === false) { negativeTotal++; if (run.observed.skillRead) falsePositives++; }

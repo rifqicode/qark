@@ -149,11 +149,19 @@ assert.equal(scoreCase(planRule, { plans: [{ ...goodPlan, content: '### IMP-01: 
 assert.equal(scoreCase(planRule, {}).pass, false, 'unread plans must fail');
 assert.equal(scoreCase({ response_matches: 'target branch' }, { response: 'which one?' }).pass, false);
 for (const c of suite.cases.filter(c => c.seed)) assert.ok(existsSync(resolve(root, 'evals/seeds', c.seed)), `missing seed ${c.seed}`);
+assert.equal(scoreCase({ max_research_calls: 0 }, analyzeStream(tool('Read', { file_path: 'src/a.js' }))).pass, false);
+assert.equal(scoreCase({ max_research_calls: 0 }, analyzeStream(tool('Bash', { command: 'git symbolic-ref --short HEAD' }))).pass, true);
+assert.equal(scoreCase({ code_excludes: 'refund' }, { diff: { addedText: 'refunded: []' } }).pass, false);
+assert.equal(scoreCase({ edit_branch: '^feat/' }, { diff: { filesChanged: 1 }, branch: 'main' }).pass, false);
+assert.equal(analyzeStream(line({ type: 'result', result: 'API Error: Connection lost' })).infraError, true);
+assert.equal(summarize([{ expect: { skill_read: true }, runs: [{ infraError: true, observed: {} }] }]).triggerTotal, 0);
 assert.equal(metrics.triggerAccuracy, 1);
 assert.equal(metrics.falsePositiveRate, 1);
 
 // Over-engineering and edge-case rules
 const skillMd = read('SKILL.md');
+assert.match(skillMd, /Ask before any research/);
+assert.match(skillMd, /Before the first code edit of planned work/);
 assert.match(skillMd, /When unsure, use the Impact Gate/);
 assert.match(skillMd, /re-route to step 5/);
 for (const trigger of ['Money', 'Ledger', 'Schema/migrations', 'Vendor integrations', 'Message producers/consumers', 'Auth']) {

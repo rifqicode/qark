@@ -6,12 +6,12 @@ Each case in [cases.json](cases.json) runs one prompt headlessly in a throwaway 
 
 ```bash
 node evals/run.mjs                                   # list cases, no model calls
-node evals/run.mjs --run                             # run everything (17 model calls, roughly $2-3, ~25 min)
+node evals/run.mjs --run                             # run everything (17 model calls, roughly $2-3, ~30 min)
 node evals/run.mjs --run --case fast-label,neg-capital --repeat 3
 node evals/run.mjs --run --type negative
 ```
 
-`--run` is required because every case is a real model call. Currently only `--host claude` is implemented.
+`--run` is required because every case is a real model call. Currently only `--host claude` is implemented. `--plugin <dir>` runs the same harness against another checkout, such as a `main` baseline.
 
 ## What is measured
 
@@ -34,5 +34,6 @@ Per run, a JSON summary and the raw transcripts are written to `evals/results/` 
 
 - **Nondeterministic.** One run per case is a signal, not proof. Use `--repeat 3` before drawing conclusions from a single failure.
 - **Harness integrity.** If the agent cannot read Qark's own files (permission denied), the run is marked `HARNESS` and fails rather than silently testing a degraded workflow. The runner grants read access to this checkout with `--add-dir`.
-- **Evals run in a temp directory** with `--permission-mode acceptEdits`, so file edits there are auto-approved; Bash is not.
+- **Evals run in a temp directory** with `--permission-mode acceptEdits`, so file edits there are auto-approved, and so are the git, `ls` and `cat` commands listed in `run.mjs`. User settings are not loaded.
+- **API errors** are reported as `ERROR`, left out of the rates, and still fail the run. A timeout (default 10 min) is a `FAIL`.
 - **Skill detection** counts a `Skill` call naming `qark` or any tool call touching a `qark/.../SKILL.md` path. Context injected by the SessionStart hook alone is not counted as "read".

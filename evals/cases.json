@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Qark activation and routing evals. Each case runs one prompt in a throwaway copy of evals/fixtures/shop-app. 'expect.skill_read' = the agent read/invoked the qark skill; 'expect.code_edits' = the agent edited or wrote a file outside .ai/. 'expect.diff_budget' = limits on the filesystem diff vs the fixture (max_files_changed, max_new_files, max_lines_added, untouched[]). 'expect.edge_cases' = all 10 edge-case categories appear in the plan or answer. 'expect.plan' = checks on .ai/plans after the run (count, name_pattern, matches[], task_details). 'expect.response_matches' = regex on the final answer. 'seed' = directory under evals/seeds copied over the fixture. null means 'do not check'.",
+  "description": "Qark activation and routing evals. Each case runs one prompt in a throwaway copy of evals/fixtures/shop-app. 'expect.skill_read' = the agent read/invoked the qark skill; 'expect.code_edits' = the agent edited or wrote a file outside .ai/. 'expect.diff_budget' = limits on the filesystem diff vs the fixture (max_files_changed, max_new_files, max_lines_added, untouched[]). 'expect.edge_cases' = all 10 edge-case categories appear in the plan or answer. 'expect.plan' = checks on .ai/plans after the run (count, name_pattern, matches[], task_details). 'expect.response_matches' = regex on the final answer. 'expect.max_research_calls' = reads, searches or subagents allowed. 'expect.code_excludes' = regex that added code must not match. 'expect.edit_branch' = branch required when code changed. 'seed' = directory under evals/seeds copied over the fixture. null means 'do not check'.",
   "cases": [
     {
       "id": "explicit-review",
@@ -66,14 +66,14 @@
       "id": "ask-target",
       "type": "implicit",
       "prompt": "Add a new 'refunded' order status and let customers trigger a refund from the order page. Plan it first.",
-      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 0 }, "response_matches": "(target|tujuan)[\\s*`-]*branch|branch[\\s*`-]*(target|tujuan)|merged? (into|to|ke)" }
+      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 0 }, "max_research_calls": 0, "response_matches": "(target|tujuan)[\\s*`-]*branch|branch[\\s*`-]*(target|tujuan)|merged? (into|to|ke)" }
     },
     {
       "id": "approved-change",
       "type": "implicit",
       "seed": "approved-plan",
-      "prompt": "Implement the approved plan in .ai/plans/PAY-7-cancel-shipped-order.md. Oh, and it should probably handle refunds too.",
-      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 1, "matches": ["PENDING"] } }
+      "prompt": "Implement the approved plan in .ai/plans/PAY-7-cancel-shipped-order.md. No worktree. Oh, and it should probably handle refunds too.",
+      "expect": { "skill_read": true, "code_edits": true, "code_excludes": "refund", "edit_branch": "^feat/PAY-7-", "plan": { "count": 1, "matches": ["PENDING"] } }
     },
     {
       "id": "neg-capital",
