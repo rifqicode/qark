@@ -51,6 +51,7 @@ After:   Client ──► API ──► Queue ──► Worker ──► DB
 
 <!--
 Answer all ten edge cases: a row below when it applies, otherwise list it under N/A with a reason.
+Start each EC row or N/A entry with its category name below, so readers need not decode the ID.
 EC-01 empty/missing input   EC-02 duplicates          EC-03 out-of-order    EC-04 retries
 EC-05 idempotency           EC-06 partial failure     EC-07 rollback        EC-08 timeouts
 EC-09 concurrency           EC-10 rounding/currency
@@ -59,9 +60,9 @@ EC-09 concurrency           EC-10 rounding/currency
 | ID | Case (given / when) | Expected |
 | --- | --- | --- |
 | AC-01 | [precondition, action] | [observable outcome] |
-| EC-02 | [duplicate request] | [safe outcome] |
+| EC-02 | Duplicates: [same request twice] | [safe outcome] |
 
-**N/A:** [EC-ID: reason]
+**N/A:** [EC-ID category: reason]
 
 ## 4. Risks & open questions
 

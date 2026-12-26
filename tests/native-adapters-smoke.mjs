@@ -154,6 +154,7 @@ const template = read('templates/technical-implementation-plan.md');
 for (const heading of ['Non-goals', 'Simplest option considered', 'Acceptance criteria & edge cases']) assert.ok(template.includes(heading), `template missing ${heading}`);
 for (let i = 1; i <= 10; i++) assert.ok(template.includes('EC-' + String(i).padStart(2, '0')), `template missing EC-${i}`);
 assert.match(template, /Rollout & rollback/);
+assert.match(template, /Start each EC row or N\/A entry with its category name/);
 for (let i = 1; i <= 8; i++) assert.match(template, new RegExp(`^## ${i}\\. `, 'm'), `template missing section ${i}`);
 assert.ok(template.indexOf('open questions') < template.indexOf('## 5. Tasks'), 'risks and open questions come before tasks');
 // One plan file holds everything and stays current
