@@ -140,6 +140,15 @@ const metrics = summarize([
   { expect: { skill_read: true, code_edits: true }, runs: [{ observed: viaSkill }] },
   { expect: { skill_read: false, code_edits: false }, runs: [{ observed: viaRead }] }
 ]);
+// Plan checks must be able to fail
+const goodPlan = { name: 'PAY-1-x.md', content: '### IMP-01: a\n- **Files:** f\n- **Steps:** s\n- **Done when:** d\n' };
+const planRule = { plan: { count: 1, name_pattern: '^PAY-1-', task_details: true } };
+assert.equal(scoreCase(planRule, { plans: [goodPlan] }).pass, true);
+assert.equal(scoreCase(planRule, { plans: [goodPlan, goodPlan] }).pass, false);
+assert.equal(scoreCase(planRule, { plans: [{ ...goodPlan, content: '### IMP-01: a\n- **Files:** f\n' }] }).pass, false);
+assert.equal(scoreCase(planRule, {}).pass, false, 'unread plans must fail');
+assert.equal(scoreCase({ response_matches: 'target branch' }, { response: 'which one?' }).pass, false);
+for (const c of suite.cases.filter(c => c.seed)) assert.ok(existsSync(resolve(root, 'evals/seeds', c.seed)), `missing seed ${c.seed}`);
 assert.equal(metrics.triggerAccuracy, 1);
 assert.equal(metrics.falsePositiveRate, 1);
 

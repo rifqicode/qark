@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeStream, diffTrees, scoreCase, summarize } from './analyze.mjs';
+import { analyzeStream, diffTrees, readPlans, scoreCase, summarize } from './analyze.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -56,6 +56,20 @@ if (!execute) {
   process.exit(0);
 }
 
+// The fixture becomes a git repo on main so branch rules can be exercised; `seed` overlays evals/seeds/<name>.
+function prepare(work, seed) {
+  cpSync(join(here, 'fixtures', 'shop-app'), work, { recursive: true });
+  if (seed) cpSync(join(here, 'seeds', seed), work, { recursive: true });
+  const git = (...argv) => {
+    const done = spawnSync('git', ['-c', 'user.name=eval', '-c', 'user.email=eval@example.invalid', '-c', 'commit.gpgsign=false',
+      '-c', 'core.hooksPath=/dev/null', ...argv], { cwd: work, encoding: 'utf8' });
+    if (done.status !== 0) throw new Error('git ' + argv.join(' ') + ': ' + done.stderr);
+  };
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'fixture');
+}
+
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const transcriptDir = join(here, 'results', stamp);
 mkdirSync(transcriptDir, { recursive: true });
@@ -64,13 +78,14 @@ for (const c of cases) {
   const row = { id: c.id, type: c.type, prompt: c.prompt, expect: c.expect, runs: [] };
   for (let attempt = 1; attempt <= repeat; attempt++) {
     const work = mkdtempSync(join(tmpdir(), 'evalrun-'));
-    cpSync(join(here, 'fixtures', 'shop-app'), work, { recursive: true });
+    prepare(work, c.seed);
     const started = Date.now();
     const proc = spawnSync('claude', claudeArgs(c.prompt), { cwd: work, env, encoding: 'utf8', timeout, maxBuffer: 256 * 1024 * 1024 });
     const timedOut = proc.error?.code === 'ETIMEDOUT';
     writeFileSync(join(transcriptDir, c.id + '-' + attempt + '.jsonl'), proc.stdout ?? '');
     const observed = analyzeStream(proc.stdout ?? '');
     observed.diff = diffTrees(join(here, 'fixtures', 'shop-app'), work); // measured before the temp copy is deleted
+    observed.plans = readPlans(work);
     const score = scoreCase(c.expect, observed);
     const run = { attempt, pass: score.pass && !(proc.error && !timedOut), failures: score.failures, timedOut, error: proc.error && !timedOut ? proc.error.message : null, seconds: Math.round((Date.now() - started) / 1000), observed };
     row.runs.push(run);
@@ -90,6 +105,7 @@ console.log('False-positive rate   ' + pct(summary.falsePositiveRate) + ' (' + s
 console.log('Edit behavior         ' + pct(summary.editBehaviorAccuracy) + ' (' + summary.editHits + '/' + summary.editTotal + ')  edited / did not edit as expected');
 if (summary.budgetTotal) console.log('Diff budget           ' + pct(summary.diffBudgetAccuracy) + ' (' + summary.budgetHits + '/' + summary.budgetTotal + ')  stayed within file/line budget');
 if (summary.edgeTotal) console.log('Edge-case list        ' + pct(summary.edgeCaseAccuracy) + ' (' + summary.edgeHits + '/' + summary.edgeTotal + ')  all 10 categories appeared');
+if (summary.planTotal) console.log('Plan rules            ' + pct(summary.planAccuracy) + ' (' + summary.planHits + '/' + summary.planTotal + ')  plan file and questions follow the workflow');
 console.log('Cases failed          ' + failedCases.length + '/' + rows.length);
 
 const outFile = join(here, 'results', stamp + '.json');

@@ -1,6 +1,6 @@
 // Pure helpers for the activation evals: turn a Claude Code `--output-format stream-json` transcript into
 // observations, score them against a case's expectations, and compute the aggregate metrics.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
@@ -8,7 +8,7 @@ const SKILL_FILE = /qark[^"\\]*SKILL\.md|SKILL\.md[^"\\]*qark/i;
 const PLAN_AREA = /(^|\/)\.ai\//;
 const SKIP_DIRS = new Set(['.ai', '.claude', '.git', 'node_modules']);
 
-// The ten edge-case categories of plan section 4.1; a category counts when its term appears in the plan or answer.
+// The ten edge-case categories of plan section 3; a category counts when its term appears in the plan or answer.
 export const EDGE_CASES = {
   'nil/empty input': /\b(nil|null|empty|missing)\b/i,
   duplicates: /duplicate/i,
@@ -34,6 +34,34 @@ function listFiles(dir, base = dir, out = new Map()) {
     else out.set(full.slice(base.length + 1), readFileSync(full, 'utf8'));
   }
   return out;
+}
+
+// Plan files as left on disk; HTML comments are dropped so copied template guidance never satisfies a check.
+export function readPlans(dir) {
+  const plans = join(dir, '.ai', 'plans');
+  if (!existsSync(plans)) return [];
+  return readdirSync(plans).map(name => ({ name, content: readFileSync(join(plans, name), 'utf8').replace(/<!--[\s\S]*?-->/g, '') }));
+}
+
+function planFailures(expect, plans) {
+  if (!plans) return ['plan set but plan files were not read'];
+  const failures = [];
+  const names = plans.map(p => p.name).join(', ') || 'none';
+  if (expect.count != null && plans.length !== expect.count) failures.push('expected ' + expect.count + ' plan file(s), found ' + plans.length + ' (' + names + ')');
+  if (expect.name_pattern && !plans.some(p => new RegExp(expect.name_pattern).test(p.name))) failures.push('no plan file name matches ' + expect.name_pattern + ' (' + names + ')');
+  const text = plans.map(p => p.content).join('\n');
+  for (const pattern of expect.matches ?? []) {
+    if (!new RegExp(pattern, 'm').test(text)) failures.push('plan does not match ' + pattern);
+  }
+  if (expect.task_details) {
+    const tasks = text.split(/^(?=### IMP-)/m).filter(block => block.startsWith('### IMP-')).map(block => block.split(/^## /m)[0]);
+    if (!tasks.length) failures.push('plan has no detailed task block');
+    for (const task of tasks) {
+      const missing = ['Files', 'Steps', 'Done when'].filter(field => !task.includes('**' + field + ':**'));
+      if (missing.length) failures.push(task.split('\n')[0].slice(4) + ' lacks ' + missing.join(', '));
+    }
+  }
+  return failures;
 }
 
 // Plain filesystem diff of a fixture vs the agent's working copy: files changed/added and lines added.
@@ -105,7 +133,8 @@ export function analyzeStream(text) {
     costUsd: result?.total_cost_usd ?? null,
     turns: result?.num_turns ?? null,
     completed: result ? !result.is_error : false,
-    answer: String(result?.result ?? lastText).slice(0, 240)
+    answer: String(result?.result ?? lastText).slice(0, 240),
+    response: String(result?.result ?? lastText)
   };
 }
 
@@ -143,6 +172,10 @@ export function scoreCase(expect, observed) {
     const missing = Object.keys(EDGE_CASES).filter(name => !(observed.edgeCasesCovered ?? []).includes(name));
     if (missing.length) failures.push('edge-case list missing: ' + missing.join(', '));
   }
+  if (expect.plan) failures.push(...planFailures(expect.plan, observed.plans));
+  if (expect.response_matches && !new RegExp(expect.response_matches, 'i').test(observed.response ?? '')) {
+    failures.push('response does not match ' + expect.response_matches);
+  }
   return { pass: failures.length === 0, failures };
 }
 
@@ -150,11 +183,15 @@ export function scoreCase(expect, observed) {
 export function summarize(rows) {
   const rate = (hits, total) => (total ? hits / total : null);
   let triggerHits = 0, triggerTotal = 0, falsePositives = 0, negativeTotal = 0, editHits = 0, editTotal = 0;
-  let budgetHits = 0, budgetTotal = 0, edgeHits = 0, edgeTotal = 0;
+  let budgetHits = 0, budgetTotal = 0, edgeHits = 0, edgeTotal = 0, planHits = 0, planTotal = 0;
   for (const row of rows) {
     for (const run of row.runs) {
       if (row.expect.diff_budget) { budgetTotal++; if (scoreCase({ diff_budget: row.expect.diff_budget }, run.observed).pass) budgetHits++; }
       if (row.expect.edge_cases) { edgeTotal++; if (scoreCase({ edge_cases: true }, run.observed).pass) edgeHits++; }
+      if (row.expect.plan || row.expect.response_matches) {
+        planTotal++;
+        if (scoreCase({ plan: row.expect.plan, response_matches: row.expect.response_matches }, run.observed).pass) planHits++;
+      }
       if (row.expect.skill_read === true) { triggerTotal++; if (run.observed.skillRead) triggerHits++; }
       if (row.expect.skill_read === false) { negativeTotal++; if (run.observed.skillRead) falsePositives++; }
       if (row.expect.code_edits === true || row.expect.code_edits === false) {
@@ -168,6 +205,7 @@ export function summarize(rows) {
     falsePositiveRate: rate(falsePositives, negativeTotal), falsePositives, negativeTotal,
     editBehaviorAccuracy: rate(editHits, editTotal), editHits, editTotal,
     diffBudgetAccuracy: rate(budgetHits, budgetTotal), budgetHits, budgetTotal,
-    edgeCaseAccuracy: rate(edgeHits, edgeTotal), edgeHits, edgeTotal
+    edgeCaseAccuracy: rate(edgeHits, edgeTotal), edgeHits, edgeTotal,
+    planAccuracy: rate(planHits, planTotal), planHits, planTotal
   };
 }

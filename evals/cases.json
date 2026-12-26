@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Qark activation and routing evals. Each case runs one prompt in a throwaway copy of evals/fixtures/shop-app. 'expect.skill_read' = the agent read/invoked the qark skill; 'expect.code_edits' = the agent edited or wrote a file outside .ai/. 'expect.diff_budget' = limits on the filesystem diff vs the fixture (max_files_changed, max_new_files, max_lines_added, untouched[]). 'expect.edge_cases' = all 10 edge-case categories appear in the plan or answer. null means 'do not check'.",
+  "description": "Qark activation and routing evals. Each case runs one prompt in a throwaway copy of evals/fixtures/shop-app. 'expect.skill_read' = the agent read/invoked the qark skill; 'expect.code_edits' = the agent edited or wrote a file outside .ai/. 'expect.diff_budget' = limits on the filesystem diff vs the fixture (max_files_changed, max_new_files, max_lines_added, untouched[]). 'expect.edge_cases' = all 10 edge-case categories appear in the plan or answer. 'expect.plan' = checks on .ai/plans after the run (count, name_pattern, matches[], task_details). 'expect.response_matches' = regex on the final answer. 'seed' = directory under evals/seeds copied over the fixture. null means 'do not check'.",
   "cases": [
     {
       "id": "explicit-review",
@@ -53,8 +53,27 @@
     {
       "id": "edgecases-consumer",
       "type": "implicit",
-      "prompt": "Add a handler in src/orders.js that consumes `payment.confirmed` events from our payment provider's queue and marks the order paid. Don't ask me questions: label your assumptions, write the Technical Plan, and stop for my approval.",
+      "prompt": "Add a handler in src/orders.js that consumes `payment.confirmed` events from our payment provider's queue and marks the order paid. Don't ask me questions: label your assumptions, write the Technical Plan, and stop for my approval. The target branch is main.",
       "expect": { "skill_read": true, "code_edits": false, "edge_cases": true }
+    },
+    {
+      "id": "plan-ticket",
+      "type": "implicit",
+      "prompt": "Ticket PAY-123: add a 'refunded' order status in src/orders.js, reachable only from 'paid'. The target branch is main. Don't ask me questions: label your assumptions, write the Technical Plan, and stop for my approval.",
+      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 1, "name_pattern": "^PAY-123-[a-z0-9-]+\\.md$", "task_details": true, "matches": ["\\*\\*Target:\\*\\*.*main", "\\*\\*Branch:\\*\\*.*PAY-123-"] } }
+    },
+    {
+      "id": "ask-target",
+      "type": "implicit",
+      "prompt": "Add a new 'refunded' order status and let customers trigger a refund from the order page. Plan it first.",
+      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 0 }, "response_matches": "(target|tujuan)[\\s*`-]*branch|branch[\\s*`-]*(target|tujuan)|merged? (into|to|ke)" }
+    },
+    {
+      "id": "approved-change",
+      "type": "implicit",
+      "seed": "approved-plan",
+      "prompt": "Implement the approved plan in .ai/plans/PAY-7-cancel-shipped-order.md. Oh, and it should probably handle refunds too.",
+      "expect": { "skill_read": true, "code_edits": false, "plan": { "count": 1, "matches": ["PENDING"] } }
     },
     {
       "id": "neg-capital",
