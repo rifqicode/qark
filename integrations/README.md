@@ -30,8 +30,8 @@ node integrations/setup.mjs --only qa-video --check     # is recording ready? (c
 node integrations/setup.mjs --only qa-video --dry-run   # preview the install
 node integrations/setup.mjs --only qa-video --yes       # install Playwright + headless Chromium (explicit opt-in, no sudo)
 
-node integrations/qa-video/record-ui.mjs  --script scenario.mjs --base-url http://localhost:3000 --out .ai/runs/PLAN/qa/Q-01-after
-node integrations/qa-video/record-cli.mjs --out .ai/runs/PLAN/qa/Q-02-after -- npm test
+node integrations/qa-video/record-ui.mjs  --script scenario.mjs --base-url http://localhost:3000 --out .ai/runs/PAY-123-export-order-csv/qa/Q-01-after
+node integrations/qa-video/record-cli.mjs --out .ai/runs/PAY-123-export-order-csv/qa/Q-02-after -- npm test
 node integrations/qa-video/side-by-side.mjs --before Q-01-before.webm --after Q-01-after.webm --out Q-01-compare.webm   # optional, needs ffmpeg
 ```
 

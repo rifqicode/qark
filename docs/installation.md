@@ -48,11 +48,11 @@ The installed skill is global; **your project's plan is not**. For example:
 your-project/
 ├── .ai/
 │   └── plans/
-│       └── PLAN-20261110-order-flow.md
+│       └── PAY-123-export-order-csv.md
 └── src/
 ```
 
-The Orchestrator creates and maintains the canonical plan in `.ai/plans/`, with separate progress and review files beside it. Codex, Antigravity, and Claude should all target those same files. CLI-specific copies are not automatically synchronized by this skill version.
+The Orchestrator creates and maintains one plan file per piece of work in `.ai/plans/`, holding plan, progress, review and QA. Codex, Antigravity, and Claude should all target those same files. CLI-specific copies are not automatically synchronized by this skill version.
 
 ## Update
 

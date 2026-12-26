@@ -44,7 +44,7 @@ flowchart TD
 
 - **Fast Path:** explicit, isolated, reversible, low impact (typo, wording, presentation-only UI). Change and run proportionate checks. No plan.
 - **Research:** unclear impact, or a bug or failing test. Read-only, evidence first, then re-decide.
-- **Impact Gate:** business rules, data integrity, security, API/schema contracts, integrations, or architecture. Grill Me, then a plan in `<your-project>/.ai/plans/`, then **your approval** before implementation.
+- **Impact Gate:** business rules, data integrity, security, API/schema contracts, integrations, or architecture. Grill Me, then a plan in `<your-project>/.ai/plans/`, then **your approval** before implementation. Qark asks the target branch up front and names the work branch in the plan.
 
 Code review and QA run **only when you ask** (e.g. *"review it"*, *"run QA"*, or *"implement, then review and QA"* up front). Otherwise Qark stops after automated checks and reports both as `NOT_RUN`.
 
@@ -82,7 +82,7 @@ skills/qark/SKILL.md      native plugin entrypoint (thin router)
 skills/qark-int-setup/    manual /qark-int-setup skill for optional integrations
 agents/                   five role specs
 docs/                     grill-me, handoff, plan storage, install, auto-activation
-templates/                plan, progress and review templates, global bootstrap
+templates/                plan template, global bootstrap
 integrations/             setup.mjs, qa-video/ recording scripts
 hooks/                    Claude Code SessionStart routing hook
 rules/AGENTS.md           Antigravity always-on rule
@@ -91,7 +91,7 @@ tests/                    smoke test for manifests, specs, scripts
 evals/                    behavioral evals: does Qark activate and route correctly (model calls)
 ```
 
-Your project gets only `.ai/plans/` (`<plan-id>.md` is the approved plan, `.progress.md` tracks implementation, `.review.md` holds review/QA you asked for; worth committing) and `.ai/runs/` (QA videos and logs, normally kept out of git).
+Your project gets only `.ai/plans/` (one `<ticket-id>-<short-summary>.md` per piece of work: plan, progress, review and QA; always current and worth committing) and `.ai/runs/` (QA videos and logs, normally kept out of git).
 
 ## Verify the repo
 

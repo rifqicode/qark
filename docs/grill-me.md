@@ -40,7 +40,7 @@ Formula: **round(Σ(weight × dimension score / 4))**. Show whole-number percent
 - **ASSUMPTION:** Low-impact reversible default, disclosed and reviewable.
 - **SUGGESTION:** Nonessential improvement, optional.
 - Prioritize by impact × uncertainty, not ease of asking.
-- **Intake:** Distinguish problem from proposed solution; ask about target user, expected outcome, who can act, states, exceptional cases, intentional non-goals and success signals.
+- **Intake:** When a plan is needed and the user has not named it, the **first question is the target branch** (recommend the repo's default branch), still one question per turn. Distinguish problem from proposed solution; ask about target user, expected outcome, who can act, states, exceptional cases, intentional non-goals and success signals.
 - **Post-research:** Question provenance of code findings, alternative designs, compatibility/migration, retries, idempotency, races, rollback and testability. Separate verified, inferred, unknown and decision.
 - Use **concern → consequence → recommended option → one question**. Challenge respectfully; avoid agreeable rubber-stamping or speculative interrogations.
 

@@ -27,6 +27,7 @@ Each handoff identifies:
 | Plan reference/version | Which agreed plan to follow, if applicable |
 | Goal / intent | The problem being solved and the outcome the user wants, in one or two sentences quoted from the request or plan §1; on Fast Path, the user's request in brief |
 | Non-goals / agreed decisions | Design decisions already settled and work out of scope, so they are not re-raised as findings |
+| Work and target branch | The branch to work on and where it merges, as approved in the plan; N/A on Fast Path |
 | Task IDs and owner | Exact planned work; IDs optional on Fast Path |
 | Dependencies | What must be complete or available |
 | Scope boundaries | Modules/files allowed and forbidden when known |
@@ -114,7 +115,7 @@ Parallel work is not considered integrated until combined changes are checked fo
 **Verification statuses:** NOT_RUN, PASS, FAIL, BLOCKED.
 
 - Agent updates on meaningful transitions: started, completed, blocked, and retest.
-- Orchestrator alone consolidates task statuses into the plan's progress file, and requested review/QA results into its review file ([Plan Storage](plan-storage.md)); Fast Path may be reported directly.
+- Orchestrator alone records task statuses, checks and requested review/QA results in the one plan file ([Plan Storage](plan-storage.md)); Fast Path may be reported directly.
 - A Coder task may be DONE with verification NOT_RUN; it does **not** mean the feature is QA-approved.
 - QA may finish its assigned validation task (DONE) while reporting verification FAIL and defects.
 - A BLOCKED item includes reason and an owner/action to unblock.
@@ -158,7 +159,7 @@ Orchestrator triages:
 
 Avoid endless retry loops. **After two failed fix/retest attempts on the same finding, require a root-cause review** rather than another unexamined patch. This is a review trigger, not a hard ban on further work.
 
-**Review cycle cap:** a Code Reviewer FAIL, Coder fix and re-review is one cycle. Allow at most **2 cycles per task**. If the gate still FAILS after the second re-review, the Orchestrator stops the automatic loop, performs a root-cause review, and asks the user to decide: accept the risk with a documented disposition, change scope or design, direct a specific fix, or stop. Each cycle's findings and the `Review cycles used: N/2` count are recorded in the review file (or the final report on Fast Path).
+**Review cycle cap:** a Code Reviewer FAIL, Coder fix and re-review is one cycle. Allow at most **2 cycles per task**. If the gate still FAILS after the second re-review, the Orchestrator stops the automatic loop, performs a root-cause review, and asks the user to decide: accept the risk with a documented disposition, change scope or design, direct a specific fix, or stop. Each cycle's findings and the `Review cycles used: N/2` count are recorded in the plan file (or the final report on Fast Path).
 
 ## 9. Orchestrator final report
 
