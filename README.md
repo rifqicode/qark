@@ -44,7 +44,7 @@ flowchart TD
 
 - **Fast Path:** explicit, isolated, reversible, low impact (typo, wording, presentation-only UI). Change and run proportionate checks. No plan.
 - **Research:** unclear impact, or a bug or failing test. Read-only, evidence first, then re-decide.
-- **Impact Gate:** business rules, data integrity, security, API/schema contracts, integrations, or architecture. Grill Me, then a plan in `<your-project>/.ai/plans/`, then **your approval** before implementation. Qark asks the target branch up front and names the work branch in the plan.
+- **Impact Gate:** business rules, data integrity, security, API/schema contracts, integrations, or architecture. Grill Me, then a plan in `<your-project>/.ai/plans/`, then **your approval** before implementation. Qark asks the target branch before writing the plan and names the work branch in the plan.
 
 Code review and QA run **only when you ask** (e.g. *"review it"*, *"run QA"*, or *"implement, then review and QA"* up front). Otherwise Qark stops after automated checks and reports both as `NOT_RUN`.
 

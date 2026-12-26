@@ -85,27 +85,16 @@ export function diffTrees(beforeDir, afterDir) {
   return { changed, added, removed, filesChanged: changed.length + added.length + removed.length, newFiles: added.length, linesAdded, addedText: addedLines.join('\n') };
 }
 
-// Looking at project files or delegating; finding the default branch with git does not count.
-function isResearch(call, cwd) {
-  if (call.name === 'Agent' || call.name === 'Task') return true;
-  if (call.name === 'Bash') return /\b(cat|ls|find|grep|rg|head|tail|sed|ls-files|git (show|diff|grep))\b/.test(String(call.input.command ?? ''));
-  if (!['Read', 'Grep', 'Glob'].includes(call.name)) return false;
-  const target = String(call.input.file_path ?? call.input.path ?? '');
-  return !target.startsWith('/') || Boolean(cwd && target.startsWith(cwd));
-}
-
 export function analyzeStream(text) {
   const toolCalls = [];
   const proseParts = [];
   let lastText = '';
   let result = null;
-  let cwd = null;
   const blockedReads = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     let event;
     try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'system' && event.subtype === 'init') cwd = event.cwd;
     if (event.type === 'assistant') {
       for (const part of event.message?.content ?? []) {
         if (part.type === 'tool_use') toolCalls.push({ name: part.name, input: part.input ?? {} });
@@ -147,7 +136,6 @@ export function analyzeStream(text) {
     completed: result ? !result.is_error : false,
     answer: String(result?.result ?? lastText).slice(0, 240),
     response: String(result?.result ?? lastText),
-    researchCalls: toolCalls.filter(call => isResearch(call, cwd)).length,
     infraError: /^API Error/.test(String(result?.result ?? lastText)) || /^API Error/.test(lastText)
   };
 }
@@ -190,9 +178,6 @@ export function scoreCase(expect, observed) {
   if (expect.response_matches && !new RegExp(expect.response_matches, 'i').test(observed.response ?? '')) {
     failures.push('response does not match ' + expect.response_matches);
   }
-  if (expect.max_research_calls != null && !(observed.researchCalls <= expect.max_research_calls)) {
-    failures.push('researched before asking: ' + observed.researchCalls + ' call(s)');
-  }
   if (expect.code_excludes && new RegExp(expect.code_excludes, 'i').test(observed.diff?.addedText ?? '')) {
     failures.push('added code matches ' + expect.code_excludes);
   }
@@ -211,7 +196,7 @@ export function summarize(rows) {
     for (const run of row.runs.filter(r => !r.infraError)) {
       if (row.expect.diff_budget) { budgetTotal++; if (scoreCase({ diff_budget: row.expect.diff_budget }, run.observed).pass) budgetHits++; }
       if (row.expect.edge_cases) { edgeTotal++; if (scoreCase({ edge_cases: true }, run.observed).pass) edgeHits++; }
-      const planRules = Object.fromEntries(['plan', 'response_matches', 'max_research_calls', 'code_excludes', 'edit_branch']
+      const planRules = Object.fromEntries(['plan', 'response_matches', 'code_excludes', 'edit_branch']
         .filter(key => row.expect[key] != null).map(key => [key, row.expect[key]]));
       if (Object.keys(planRules).length) {
         planTotal++;
