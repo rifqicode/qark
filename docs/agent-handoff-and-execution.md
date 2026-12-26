@@ -1,4 +1,4 @@
-# Agent Handoff & Execution Architecture (v0.4.4)
+# Agent Handoff & Execution Architecture (v0.4.5)
 
 > Status: **Draft**. This document defines proposed orchestration behavior, not an implemented runtime. See [README](../README.md).
 
