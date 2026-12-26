@@ -14,9 +14,8 @@ When the Impact Gate requires a plan, use the **target project root**:
 example-project/
 ├── .ai/
 │   └── plans/
-│       ├── PLAN-20261110-feature.md            # contract the user approves
-│       ├── PLAN-20261110-feature.progress.md   # implementation status, after approval
-│       └── PLAN-20261110-feature.review.md     # code review / QA, only when requested
+│       ├── PAY-123-export-order-csv.md   # with a ticket
+│       └── fix-login-timeout.md          # without a ticket
 ├── .claude/
 │   └── plans/                         # optional generated link/read-only mirror
 ├── .gemini/
@@ -27,19 +26,24 @@ example-project/
 ```
 
 - `qark` is the **global/shared workflow specification**; it is not the home for project-specific plans.
-- Each file has one job; do not repeat content between them, refer to IDs instead:
+- **One file per piece of work** ([template](../templates/technical-implementation-plan.md)): scope, design, criteria, tasks, status, checks, review, QA and changes. No companion files.
+- **Name:** `<plan-name>` is `<TICKET-ID>-<short-summary>` (`PAY-123-export-order-csv`), or `<short-summary>` without a ticket. Take the ticket ID from the user's request, never invent one. The same ticket continues in the same file; make the summary more specific if the name is taken.
+- The same name is used for the work branch (`feat/<plan-name>` or `fix/<plan-name>`, unless the repo has its own convention), the worktree (lowercase) and `.ai/runs/<plan-name>/`.
+- **Source of truth:** update the plan first, then the code. Sections 1-6 always show the current approved version; section 8 keeps the short history.
 
-  | File | Holds | Created | Changes |
-  | --- | --- | --- | --- |
-  | `<plan-id>.md` | scope, design, criteria, edge cases, risks, tasks, test strategy | before approval | after approval, only via Revisions with user approval |
-  | `<plan-id>.progress.md` | task status, checks, worktree, in-scope feedback, delivery gate | after approval | throughout implementation |
-  | `<plan-id>.review.md` | review findings and cycles, QA results | when the user asks for review or QA | each review or QA round |
+  ```text
+  change needed ──► status, evidence, results, review/QA, progress header? ── yes ──► update
+                                       │
+                                       no ──► PENDING in §8 ──► user approves ──► update plan ──► change code
+  ```
+
+- **Locked after approval:** everything except status, evidence, test results, review/QA and the header's Status, Now, Next and Worktree. That includes task Files, Steps, Done when and tests. A user instruction that states the exact change counts as approval and is still recorded in section 8.
 - One plan, one canonical path. Do **not** allow three agents to separately write three different copies.
 - Each CLI adapter receives the same absolute resolved project path at runtime (derived from workspace; **not** hardcoded into Git).
 - If the host insists on writing under its own plans directory, the adapter must reconcile/merge to canonical through Orchestrator before the plan is considered current. Prefer links over copies when practical.
 - A required plan is project state and **should be committed to the target repository** (unless sensitive information makes a private location more appropriate). Do not create placeholder plans for Fast Path.
-- Orchestrator is the single writer of all three files when a plan exists. Fast Path progress and evidence may be reported directly; specialists only return findings.
-- Plan ID/version identifies all handoffs. Do not overwrite approved decisions silently.
+- Orchestrator is the single writer of the plan file and re-reads it before each update. Fast Path progress and evidence may be reported directly; specialists only return findings.
+- Plan name and version identify all handoffs. Do not overwrite approved decisions silently.
 
 ## If per-CLI root storage is mandatory
 

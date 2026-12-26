@@ -78,7 +78,7 @@ assert.ok(manifest.integrations.some(x => x.id === 'systematic-debugging'));
 for (const file of ['SKILL.md', 'agents/orchestrator.md', 'docs/agent-handoff-and-execution.md']) {
   assert.match(read(file), /2 review cycles per task|at most \*\*2 cycles per task\*\*/, `${file} must state the review cycle cap`);
 }
-assert.match(read('templates/review-progress.md'), /Review cycles used:\*\* 0\/2/);
+assert.match(read('templates/technical-implementation-plan.md'), /Review cycles used:\*\* 0\/2/);
 assert.match(read('agents/code-reviewer.md'), /Cycle awareness/);
 
 // Behavioral evals: suite shape, fixture, runner dry-run, and the transcript analyzer (no model calls)
@@ -140,29 +140,52 @@ const metrics = summarize([
   { expect: { skill_read: true, code_edits: true }, runs: [{ observed: viaSkill }] },
   { expect: { skill_read: false, code_edits: false }, runs: [{ observed: viaRead }] }
 ]);
+// Plan checks must be able to fail
+const goodPlan = { name: 'PAY-1-x.md', content: '### IMP-01: a\n- **Files:** f\n- **Steps:** s\n- **Done when:** d\n' };
+const planRule = { plan: { count: 1, name_pattern: '^PAY-1-', task_details: true } };
+assert.equal(scoreCase(planRule, { plans: [goodPlan] }).pass, true);
+assert.equal(scoreCase(planRule, { plans: [goodPlan, goodPlan] }).pass, false);
+assert.equal(scoreCase(planRule, { plans: [{ ...goodPlan, content: '### IMP-01: a\n- **Files:** f\n' }] }).pass, false);
+assert.equal(scoreCase(planRule, {}).pass, false, 'unread plans must fail');
+assert.equal(scoreCase({ response_matches: 'target branch' }, { response: 'which one?' }).pass, false);
+for (const c of suite.cases.filter(c => c.seed)) assert.ok(existsSync(resolve(root, 'evals/seeds', c.seed)), `missing seed ${c.seed}`);
+assert.equal(scoreCase({ code_excludes: 'refund' }, { diff: { addedText: 'refunded: []' } }).pass, false);
+assert.equal(scoreCase({ edit_branch: '^feat/' }, { diff: { filesChanged: 1 }, branch: 'main' }).pass, false);
+assert.equal(analyzeStream(line({ type: 'result', result: 'API Error: Connection lost' })).infraError, true);
+assert.equal(summarize([{ expect: { skill_read: true }, runs: [{ infraError: true, observed: {} }] }]).triggerTotal, 0);
 assert.equal(metrics.triggerAccuracy, 1);
 assert.equal(metrics.falsePositiveRate, 1);
 
 // Over-engineering and edge-case rules
 const skillMd = read('SKILL.md');
+assert.match(skillMd, /Before the first code edit of planned work/);
 assert.match(skillMd, /When unsure, use the Impact Gate/);
 assert.match(skillMd, /re-route to step 5/);
 for (const trigger of ['Money', 'Ledger', 'Schema/migrations', 'Vendor integrations', 'Message producers/consumers', 'Auth']) {
   assert.ok(skillMd.includes(trigger), `Impact Gate trigger missing: ${trigger}`);
 }
 const template = read('templates/technical-implementation-plan.md');
-for (const heading of ['Non-goals', 'Simplest option considered', 'Edge cases & failure modes']) assert.ok(template.includes(heading), `template missing ${heading}`);
+for (const heading of ['Non-goals', 'Simplest option considered', 'Acceptance criteria & edge cases']) assert.ok(template.includes(heading), `template missing ${heading}`);
 for (let i = 1; i <= 10; i++) assert.ok(template.includes('EC-' + String(i).padStart(2, '0')), `template missing EC-${i}`);
-for (const text of ['Rollout & rollback', '| Test ID | AC / EC |', '## 8. Revisions']) assert.ok(template.includes(text), `template missing ${text}`);
-assert.ok(template.indexOf('open questions') < template.indexOf('## 6. Tasks'), 'risks and open questions come before tasks');
-// Plan, implementation progress and review are separate files
-assert.doesNotMatch(template, /Work status|NOT_RUN|Review cycles used|delivery gate/, 'plan must not hold progress or review state');
-const progressTpl = read('templates/implementation-progress.md');
-for (const text of ['Work status', '**Worktree:**', 'User feedback', 'delivery gate']) assert.ok(progressTpl.includes(text), `progress template missing ${text}`);
-assert.match(read('templates/review-progress.md'), /created only when the user asks/);
-for (const file of ['SKILL.md', 'docs/plan-storage.md']) {
-  for (const suffix of ['.progress.md', '.review.md']) assert.ok(read(file).includes('<plan-id>' + suffix), `${file} missing ${suffix}`);
+assert.match(template, /Rollout & rollback/);
+assert.match(template, /Start each EC row or N\/A entry with its category name/);
+for (const text of ['cannot guess differently', '**A-01:**', '(new / modify)', 'none found']) assert.ok(template.includes(text), `template missing ${text}`);
+assert.match(skillMd, /After approval, only these may change without asking/);
+assert.match(read('agents/orchestrator.md'), /## Ready for approval/);
+for (let i = 1; i <= 8; i++) assert.match(template, new RegExp(`^## ${i}\\. `, 'm'), `template missing section ${i}`);
+assert.ok(template.indexOf('open questions') < template.indexOf('## 5. Tasks'), 'risks and open questions come before tasks');
+// One plan file holds everything and stays current
+for (const text of ['**Branch:**', '**Target:**', '**Worktree:**', '**Files:**', '**Steps:**', '**Done when:**', '```text', 'Changes after approval']) {
+  assert.ok(template.includes(text), `template missing ${text}`);
 }
+for (const file of ['implementation-progress', 'review-progress']) assert.ok(!existsSync(resolve(root, `templates/${file}.md`)), `${file} template was removed`);
+for (const file of ['README.md', 'SKILL.md', 'agents/orchestrator.md', 'agents/qa.md', 'docs/plan-storage.md',
+  'docs/agent-handoff-and-execution.md', 'docs/installation.md', 'integrations/README.md']) {
+  assert.doesNotMatch(read(file), /<plan-id>|\.progress\.md|\.review\.md|progress file|review file/, `${file} still uses the split plan files`);
+}
+assert.match(skillMd, /update the plan first, then the code/);
+assert.match(skillMd, /ask the target branch before writing the plan/);
+assert.match(read('agents/orchestrator.md'), /ask the target branch before writing the plan/);
 const coderMd = read('agents/coder.md');
 assert.match(coderMd, /Tests first/);
 assert.match(coderMd, /No new exported types/);

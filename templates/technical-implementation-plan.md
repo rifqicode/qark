@@ -1,108 +1,150 @@
-# Technical Implementation Plan — [Feature Name]
+# [Feature Name]
 
-> Template v1.1 · Status: DRAFT / APPROVED · Plan ID: PLAN-YYYYMMDD-001 · Version: 0.1 · Owner: Orchestrator
+> **Ticket:** [PAY-123 or none] · **Version:** v1 · **Status:** DRAFT
+> **Branch:** [feat/PAY-123-short-summary] → **Target:** [main]
+> **Now:** [current state] · **Next:** [next action]
+> **Worktree:** [path, links/copies, check result; or none]
 
-**Location:** the **target project's** `.ai/plans/<plan-id>.md`, never this skills repository. This file is the contract the user approves; progress and review live in separate files. See [Plan Storage](../docs/plan-storage.md).
+<!--
+Template v2. Location: <target project>/.ai/plans/<plan-name>.md (see Plan Storage).
+One file per piece of work: plan, progress, review and QA. It is the source of truth.
 
-**Adaptive:** Trim sections for small scope, but never remove §4.1 (edge cases). Do not invent file paths, tests, or verification results.
+  DRAFT ──► APPROVED ──► IN_PROGRESS ──► READY ──────► DONE
+  write §1-6  user ok    update §5-6     checks         user accepts
+                                         reported
 
-## 1. Overview
+Anything changes after approval? Update this file first, then the code.
+  status, evidence, test result, review/QA,
+  header Status/Now/Next/Worktree   ──► just update
+  anything else                     ──► PENDING row in §8 ──► user approves ──► edit, bump version
+  (a user instruction that states the exact change counts as approval)
 
-**Problem:** [What is happening / missing?]
+Write it so another agent cannot guess differently:
+  - One decision per point. "A or B" is an open question in §4, not a design.
+  - No "etc.", "as needed", "if necessary", "properly" or "handle errors".
+  - Name exact paths, symbols, fields, types, status codes and error values.
+  - Unverified beliefs are assumptions in §4. One that affects behavior or a contract
+    needs the user's confirmation before approval.
 
-**Target outcome:** [Observable expected behavior]
+Keep it short. Never invent paths, tests or results.
+-->
 
-**Scope:** [In scope]
+## 1. Summary
 
-**Non-goals:** [What a reasonable engineer might add but we will not: generic framework, flag, retry library, extra endpoint. — Why: the Coder and Reviewer check the diff against this list.]
+- **Problem:** [what is happening or missing]
+- **Outcome:** [observable expected behavior]
+- **Scope:** [in scope]
+- **Non-goals:** [what we will not build, even if it looks reasonable]
+- **Constraints:** [security, compatibility, cost, deadline; or none]
 
-**Constraints:** [Security, backward compatibility, cost, deadline]
+## 2. Design
 
-## 2. Existing system & research
+<!-- A plain-text diagram is required: before/after, request flow or state machine. -->
 
-> Researcher provides file/symbol references for inspected facts. If not verified, explicitly state assumptions.
+```text
+Before:  Client ──► API ──► DB
 
-| Area | Verified finding / source | Impact |
+After:   Client ──► API ──► Queue ──► Worker ──► DB
+                     │
+                     └─ duplicate? ──► return existing result
+```
+
+- **Existing code:** [path:symbol, verified finding; label assumptions]
+- **Approach:** [what and why]
+- **Simplest option considered:** [the smallest change that could work; if not chosen, which AC it fails. List every new abstraction, dependency or file.]
+- **Contracts affected:** [exact field names, types, states, status codes or error values; or N/A]
+- **Rollout & rollback:** [deploy order, old/new compatibility, how to undo including written data; or N/A: reason]
+- **Grill Me:** [readiness NN% (heuristic) and key decisions; or why skipped]
+
+## 3. Acceptance criteria & edge cases
+
+<!--
+Answer all ten edge cases: a row below when it applies, otherwise list it under N/A with a reason.
+Start each EC row or N/A entry with its category name below, so readers need not decode the ID.
+EC-01 empty/missing input   EC-02 duplicates          EC-03 out-of-order    EC-04 retries
+EC-05 idempotency           EC-06 partial failure     EC-07 rollback        EC-08 timeouts
+EC-09 concurrency           EC-10 rounding/currency
+-->
+
+| ID | Case (given / when) | Expected |
 | --- | --- | --- |
-| [Module / flow] | [Path, symbol, branch/ref] | [Constraint or reuse] |
+| AC-01 | [precondition, action] | [observable outcome] |
+| EC-02 | Duplicates: [same request twice] | [safe outcome] |
 
-**Grill Me checkpoints:** [Intake and post-research readiness confidence NN% (heuristic), five dimension scores, question-by-question decisions, blockers/resolutions, or why skipped. Confidence is requirement coverage, not a probability or approval.]
+**N/A:** [EC-ID category: reason]
 
-## 3. Technical design & decisions
+## 4. Risks & open questions
 
-**Proposed approach:** [Solution and rationale]
+- **R-01:** [risk] → [mitigation and how it is verified]
+- **A-01:** [assumption] → affects behavior or a contract: yes / no · confirmed: yes / no
+- **Q-01:** [question; an open question that changes the design blocks approval]
 
-**Data / control flow:** [Describe or include Mermaid diagram if useful]
+## 5. Tasks
 
-**Contracts affected:** [API, schema, states, event formats or N/A]
+<!--
+Do not ask for approval while any task lacks Files, Steps or Done when.
+Files: full path, symbol, and (new) or (modify). A folder is not enough.
+Steps: each one names the condition and the resulting behavior.
+Done when: a test ID or command plus its expected result.
+-->
 
-**Rollout & rollback:** [Deploy order (e.g. migration, then consumer, then producer), compatibility while old and new versions run together, and how to undo it, including data already written; or N/A: reason. — Why: a migration or event change that cannot be undone must be known before approval.]
-
-**Simplest option considered:** [The smallest change that could meet the acceptance criteria. If not chosen, name the criterion it fails. Any new abstraction, dependency or file must be listed here. — Why: complexity must justify itself against the minimum.]
-
-| Decision | Status | Rationale |
-| --- | --- | --- |
-| [Design choice] | PROPOSED / APPROVED | [Why] |
-
-## 4. Acceptance criteria
-
-| ID | Behavior | Priority |
-| --- | --- | --- |
-| AC-01 | Given [precondition], when [action], then [observable outcome] | MUST |
-| AC-02 | Given [failure/boundary], when [action], then [safe outcome] | MUST |
-
-### 4.1 Edge cases & failure modes
-
-> Every row is answered: `Y` with expected behavior and a test, or `N/A` with a reason. A blank row is a plan defect. — Why: a skipped case becomes visible instead of silent. Detail: [backend-qa](../docs/backend-qa.md).
-
-| ID | Case | Applies | Expected behavior | Test |
-| --- | --- | --- | --- | --- |
-| EC-01 | nil / empty / missing input | Y / N/A: reason | [ ] | T-xx |
-| EC-02 | duplicates (same request or event twice) | | | |
-| EC-03 | out-of-order messages | | | |
-| EC-04 | retries (caller, consumer, vendor) | | | |
-| EC-05 | idempotency (key, dedupe, replay) | | | |
-| EC-06 | partial failure (step N of M fails) | | | |
-| EC-07 | rollback / compensation | | | |
-| EC-08 | timeouts (slow or no response) | | | |
-| EC-09 | concurrency (parallel writers, locking) | | | |
-| EC-10 | rounding / precision / currency | | | |
-
-## 5. Risks, blockers & open questions
-
-> Read before approving. An open question that changes the design blocks approval.
-
-| ID | Scenario | Impact | Mitigation / verification | Owner | Status |
+| ID | Task | Covers | Depends on | Status | Evidence / blocker |
 | --- | --- | --- | --- | --- | --- |
-| R-01 | [Risk] | [Consequence] | [Mitigation and test] | [Agent] | OPEN |
+| IMP-01 | [short title] | AC-01, EC-02 | - | TODO | |
 
-## 6. Tasks
+Status: TODO / IN_PROGRESS / BLOCKED / DONE / SKIPPED. `DONE` is not `PASS`.
 
-> Task definitions only. Live status, evidence and worktree go in the [progress file](<plan-id>.progress.md); review and QA results go in the [review file](<plan-id>.review.md).
+### IMP-01: [short title]
 
-| Task ID | Owner | Deliverable | Dependencies | Criteria |
+- **Owner:** Coder
+- **Files:** `[path]` → `[symbol]` (new / modify)
+- **Steps:**
+  1. [when this condition, do this behavior; not a copy of the code]
+  2. [next step, including the tests to add]
+- **Watch out:** [transaction, ordering, compatibility; or none]
+- **Done when:** [test ID or command + expected result, e.g. T-01 PASS]
+
+## 6. Tests
+
+<!--
+Every AC and every EC row in §3 appears here, or under Coverage gaps.
+Fill Command from the project's own files before approval; if none exists, write "none found".
+-->
+
+| ID | Covers | Scenario and expected result | Layer | Command | Result |
+| --- | --- | --- | --- | --- | --- |
+| T-01 | AC-01 | [happy path] | Unit / Integration | | NOT_RUN |
+| T-02 | EC-02 | [failure path] | Unit / Integration | | NOT_RUN |
+
+Result: NOT_RUN / PASS / FAIL / BLOCKED. **Coverage gaps:** [or none]
+
+## 7. Review & QA
+
+Code review and QA run only when the user asks; plan approval does not start them.
+
+```text
+checks done ──► report ──► user asks? ──► review ──► QA
+                               │            │
+                               no        CRITICAL/HIGH ──► fix ──► re-review (max 2 cycles)
+                               ▼
+                            NOT_RUN
+```
+
+- **Code review:** NOT_RUN · **Review cycles used:** 0/2 · **Ref:** [commit or branch]
+- **QA:** NOT_RUN · **Environment / ref:** [target] · **Tools:** [actually available]
+
+| ID | Severity | Finding or QA scenario | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| RES-01 | Researcher | Verify existing architecture | — | — |
-| IMP-01 | Coder | Implement scoped change with its automated tests | RES-01 | AC-01, AC-02 |
-| IMP-02 | Coder (test-only) | Independent tests from criteria; high-risk areas only, otherwise delete this row | Stable contract | AC-01, AC-02 |
 
-Code review and QA are not plan tasks: they run only when the user asks, and plan approval does not start them.
+## 8. Changes after approval
 
-## 7. Test strategy — Coder
+<!-- Short history only; §1-6 always show the current approved version. -->
 
-| Test ID | AC / EC | Scenario and expected result | Layer |
+None
+
+<!--
+| Version | Change | Reason | Approval |
 | --- | --- | --- | --- |
-| T-01 | AC-01 | Happy path [expected result] | Unit / Integration |
-| T-02 | AC-02, EC-xx | Relevant edge/failure path [expected result] | Unit / Integration / E2E |
-
-Every AC and every EC row marked `Y` in §4.1 appears in at least one test row, or is listed as a gap.
-
-**Coverage gaps:** [If any]
-
-## 8. Revisions
-
-> Only changes to this contract after approval: scope, design, contracts, criteria or an Impact Gate area. Bump the plan version; the change stays `PENDING` and is not implemented until the user approves it. Feedback within the approved scope goes in the progress file instead.
-
-| Version | Reason | Change (tasks, AC, EC affected) | Approval |
-| --- | --- | --- | --- |
-| — | — | — | PENDING / APPROVED |
+| v1 | [change the user stated exactly] | [why] | APPROVED (user instruction) |
+| v2 | [scope/design/AC change] | [why] | PENDING / APPROVED |
+-->

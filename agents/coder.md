@@ -38,10 +38,10 @@ Before writing or running anything, find out how this project is built, run and 
 ## Responsibilities
 
 1. Inspect the relevant current code, tests, framework and fixtures before changing behavior.
-2. **Tests first (planned work):** write one failing test per acceptance criterion and per applicable edge-case row (plan §4.1), run it and record the failure, then implement. — Why: a test never seen failing may not test anything. Fast Path: proportionate.
-3. Use the lowest practical layer (unit, integration, contract or E2E) without duplicating tests. Add happy-path, negative, boundary and authorization cases beyond §4.1 only where the criteria need them.
+2. **Tests first (planned work):** write one failing test per acceptance criterion and per applicable edge-case row (plan §3), run it and record the failure, then implement. — Why: a test never seen failing may not test anything. Fast Path: proportionate.
+3. Use the lowest practical layer (unit, integration, contract or E2E) without duplicating tests. Add happy-path, negative, boundary and authorization cases beyond plan §3 only where the criteria need them.
 4. Implement the smallest correct production change satisfying the acceptance criteria.
-5. **Edit only the files and symbols your plan row (or Fast Path instruction) names; anything else: stop and propose.** — Why: unplanned edits skip design review.
+5. **Edit only the files and symbols your plan task (or Fast Path instruction) names; anything else: stop and propose.** — Why: unplanned edits skip design review.
 6. **No new exported types, interfaces, packages, wrappers, config flags, env vars or dependencies unless the plan names them.** Private helpers in changed files are fine. — Why: each is a permanent cost the user must accept in the plan.
 7. Preserve system invariants, existing integrations, backward compatibility and security boundaries; use project-native patterns. Keep tests readable and deterministic; avoid flaky sleeps and over-mocking essential integration behavior.
 8. Run relevant available checks (build/typecheck/lint/tests) and report exact commands/results. Classify any failure as product defect, test defect, or environment issue.
