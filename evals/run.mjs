@@ -10,6 +10,7 @@
 //   node evals/run.mjs --run --type negative
 //
 // Flags: --host claude (only supported host) --timeout <ms, default 600000> --keep (keep temp dirs)
+//        --model <id, default claude-sonnet-5-6> (pinned so runs stay comparable)
 //        --plugin <dir> (evaluate another Qark checkout with this harness, e.g. a main baseline)
 import { readFileSync, mkdirSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -37,6 +38,7 @@ const repeat = Math.max(1, Number(flag('--repeat', 1)));
 const wantedIds = flag('--case') && flag('--case') !== true ? String(flag('--case')).split(',') : null;
 const wantedType = flag('--type');
 const keep = args.includes('--keep');
+const model = String(flag('--model', 'claude-sonnet-5-6'));
 
 const suite = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
 const cases = suite.cases.filter(c => (!wantedIds || wantedIds.includes(c.id)) && (!wantedType || c.type === wantedType));
@@ -50,7 +52,7 @@ if (!cases.length) { console.error('No cases selected.'); process.exit(2); }
 const ALLOWED_BASH = ['git status', 'git log', 'git diff', 'git ls-files', 'git branch', 'git rev-parse', 'git symbolic-ref',
   'git switch', 'git checkout -b', 'ls', 'cat'].map(command => 'Bash(' + command + ':*)');
 const claudeArgs = prompt => ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
-  '--plugin-dir', root, '--add-dir', root, '--permission-mode', 'acceptEdits',
+  '--model', model, '--plugin-dir', root, '--add-dir', root, '--permission-mode', 'acceptEdits',
   // Without user settings, the developer's own hooks, plugins and instructions cannot change the result.
   '--setting-sources', 'project,local', '--strict-mcp-config', '--allowedTools', ...ALLOWED_BASH];
 const env = process.env;
@@ -119,6 +121,6 @@ if (errored) console.log('API errors            ' + errored + ' run(s), left out
 console.log('Cases failed          ' + failedCases.length + '/' + rows.length);
 
 const outFile = join(here, 'results', stamp + '.json');
-writeFileSync(outFile, JSON.stringify({ host, repeat, ranAt: new Date().toISOString(), summary, rows }, null, 2) + '\n');
+writeFileSync(outFile, JSON.stringify({ host, model, repeat, ranAt: new Date().toISOString(), summary, rows }, null, 2) + '\n');
 console.log('Details: ' + outFile + '\nTranscripts: ' + transcriptDir);
 process.exit(failedCases.length ? 1 : 0);

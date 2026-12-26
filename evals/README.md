@@ -11,7 +11,7 @@ node evals/run.mjs --run --case fast-label,neg-capital --repeat 3
 node evals/run.mjs --run --type negative
 ```
 
-`--run` is required because every case is a real model call. Currently only `--host claude` is implemented. `--plugin <dir>` runs the same harness against another checkout, such as a `main` baseline.
+`--run` is required because every case is a real model call. Currently only `--host claude` is implemented. `--plugin <dir>` runs the same harness against another checkout, such as a `main` baseline. The model is pinned (`--model` overrides it).
 
 ## What is measured
 
